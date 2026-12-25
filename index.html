@@ -21,11 +21,12 @@ body{background:#070b14;color:#fff;overflow:hidden;height:100dvh;display:flex;fl
 #break-banner{margin-top:8px;text-align:center;padding:7px;border-radius:6px;font-size:13px;font-weight:bold;background:rgba(255,42,109,.15);border:1px solid #ff2a6d;color:#ff6b9d}
 #break-banner.peace{background:rgba(0,243,255,.1);border-color:#00f3ff55;color:#8be9fd}
 #map{flex:1;width:100%;z-index:1;background:#070b14}
-.school-marker{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
-.zone-east{background:#00f3ff;box-shadow:0 0 10px #00f3ff,0 0 20px #00f3ff}
-.zone-west{background:#ff2a6d;box-shadow:0 0 10px #ff2a6d,0 0 20px #ff2a6d}
-.zone-south{background:#b829ea;box-shadow:0 0 10px #b829ea,0 0 20px #b829ea}
-.zone-home{width:22px;height:22px;background:#ffd700;box-shadow:0 0 15px #ffd700,0 0 30px #ffd700}
+.leaflet-tile{filter:invert(92%) hue-rotate(185deg) brightness(.85) contrast(.9) saturate(.7)}
+.school-marker{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.zone-east{background:#00f3ff;box-shadow:0 0 8px #00f3ff}
+.zone-west{background:#ff2a6d;box-shadow:0 0 8px #ff2a6d}
+.zone-south{background:#b829ea;box-shadow:0 0 8px #b829ea}
+.zone-home{width:20px;height:20px;background:#ffd700;box-shadow:0 0 14px #ffd700,0 0 28px #ffd700}
 #hud-bottom{position:relative;z-index:1000;background:rgba(10,16,30,.96);padding:10px 14px;border-top:1px solid #ff2a6d55;display:flex;flex-direction:column;gap:8px}
 .controls{display:flex;gap:8px}
 button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;font-size:14px}
@@ -60,8 +61,8 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;f
 </div>
 <script>
 var map=L.map("map",{zoomControl:false}).setView([52.275,20.98],11);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
- attribution:"© OpenStreetMap © CARTO",subdomains:"abcd",maxZoom:18
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+ attribution:"© OpenStreetMap",maxZoom:18
 }).addTo(map);
 var energia=50, klejnoty=20;
 var punktyWschod=540, punktyZachod=460;
@@ -105,7 +106,7 @@ async function zaladujSzkoly(){
    else if(lat<=52.22)klasa="zone-south";
    var dom=nazwa.indexOf("366")>=0;
    if(dom)klasa+=" zone-home";
-   var ikona=L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:dom?[22,22]:[14,14],iconAnchor:dom?[11,11]:[7,7]});
+   var ikona=L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:dom?[20,20]:[10,10],iconAnchor:dom?[10,10]:[5,5]});
    var marker=L.marker([lat,lon],{icon:ikona}).addTo(map);
    marker.bindPopup("<b>"+(dom?"👑 ":"🏰 ")+nazwa+"</b><br><small>Kliknij ATAKUJ na dole ekranu.</small>");
    marker.on("click",function(){
