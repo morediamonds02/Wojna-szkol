@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stone Town: Wojna Szkół — Warszawa</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#070b14;color:#fff;overflow:hidden;height:100dvh;display:flex;flex-direction:column}
+#hud-top{position:relative;z-index:1000;background:rgba(10,16,30,.96);padding:10px 14px;border-bottom:1px solid #00f3ff55}
+.title-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.game-title{font-weight:800;font-size:16px;color:#00f3ff;text-shadow:0 0 10px #00f3ff88}
+.resources{font-size:14px;display:flex;gap:12px;font-weight:bold}
+.tug-labels{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin-bottom:4px}
+.team-left{color:#00f3ff}
+.team-right{color:#ff2a6d}
+.tug-bar{width:100%;height:10px;background:#ff2a6d;border-radius:6px;overflow:hidden}
+.tug-fill{height:100%;width:54%;background:#00f3ff;transition:width .4s}
+#break-banner{margin-top:8px;text-align:center;padding:7px;border-radius:6px;font-size:13px;font-weight:bold;background:rgba(255,42,109,.15);border:1px solid #ff2a6d;color:#ff6b9d}
+#break-banner.peace{background:rgba(0,243,255,.1);border-color:#00f3ff55;color:#8be9fd}
+#map{flex:1;width:100%;z-index:1;background:#070b14}
+.school-marker{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.zone-east{background:#00f3ff;box-shadow:0 0 10px #00f3ff,0 0 20px #00f3ff}
+.zone-west{background:#ff2a6d;box-shadow:0 0 10px #ff2a6d,0 0 20px #ff2a6d}
+.zone-south{background:#b829ea;box-shadow:0 0 10px #b829ea,0 0 20px #b829ea}
+.zone-home{width:22px;height:22px;background:#ffd700;box-shadow:0 0 15px #ffd700,0 0 30px #ffd700}
+#hud-bottom{position:relative;z-index:1000;background:rgba(10,16,30,.96);padding:10px 14px;border-top:1px solid #ff2a6d55;display:flex;flex-direction:column;gap:8px}
+.controls{display:flex;gap:8px}
+button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;font-size:14px}
+#btn-attack{flex:2;background:linear-gradient(90deg,#ff2a6d,#ff0055);color:#fff;text-transform:uppercase}
+#btn-attack:disabled{background:#1e293b;color:#64748b}
+#btn-gps,#btn-test{flex:1;background:#131c31;color:#00f3ff;border:1px solid #00f3ff55;font-size:12px}
+#live-feed{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f172a;color:#fff;border:1px solid #00f3ff}
+</style>
+</head>
+<body>
+<div id="hud-top">
+<div class="title-bar">
+<div class="game-title">🏰 WOJNA SZKÓŁ: WARSZAWA</div>
+<div class="resources"><span>⚡ <b id="energy">50</b>/50</span><span>💎 <b id="gems">20</b></span></div>
+</div>
+<div class="tug-labels">
+<span class="team-left">PRAWY BRZEG (SP 366) <b id="score-east">54%</b></span>
+<span class="team-right"><b id="score-west">46%</b> LEWY BRZEG</span>
+</div>
+<div class="tug-bar"><div class="tug-fill" id="tug-fill"></div></div>
+<div id="break-banner">Ładowanie zegara szkolnego...</div>
+</div>
+<div id="map"></div>
+<div id="hud-bottom">
+<div class="controls">
+<button id="btn-gps">📍 Mój GPS</button>
+<button id="btn-attack" disabled>👆 Kliknij szkołę</button>
+<button id="btn-test">🛠 Test: ON</button>
+</div>
+<div id="live-feed">🔴 NA ŻYWO: Ładowanie szkół z mapy Warszawy...</div>
+</div>
+<script>
+var map=L.map("map",{zoomControl:false}).setView([52.275,20.98],11);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
+ attribution:"© OpenStreetMap © CARTO",subdomains:"abcd",maxZoom:18
+}).addTo(map);
+var energia=50, klejnoty=20;
+var punktyWschod=540, punktyZachod=460;
+var wybranaSzkola=null, trybTestowy=true;
+var mojeAtaki=0;
+try{
+ var zapis=JSON.parse(localStorage.getItem("wojnaSzkol")||"null");
+ if(zapis){energia=zapis.energia;klejnoty=zapis.klejnoty;punktyWschod=zapis.pw;punktyZachod=zapis.pz;mojeAtaki=zapis.ataki||0;}
+}catch(e){}
+function zapisz(){
+ try{localStorage.setItem("wojnaSzkol",JSON.stringify({energia:energia,klejnoty:klejnoty,pw:punktyWschod,pz:punktyZachod,ataki:mojeAtaki}));}catch(e){}
+}
+function el(id){return document.getElementById(id);}
+function feed(t){el("live-feed").textContent=t;}
+function odswiez(){
+ el("energy").textContent=energia;
+ el("gems").textContent=klejnoty;
+ var suma=punktyWschod+punktyZachod;
+ var proc=Math.round(punktyWschod*100/suma);
+ el("score-east").textContent=proc+"%";
+ el("score-west").textContent=(100-proc)+"%";
+ el("tug-fill").style.width=proc+"%";
+ aktualizujPrzycisk();
+ zapisz();
+}
+async function zaladujSzkoly(){
+ var query='[out:json][timeout:25];(node["amenity"="school"]["name"~"Podstawowa|SP ",i](52.08,20.78,52.42,21.25);way["amenity"="school"]["name"~"Podstawowa|SP ",i](52.08,20.78,52.42,21.25););out center;';
+ var url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query);
+ try{
+  var r=await fetch(url);
+  var data=await r.json();
+  var licznik=0;
+  data.elements.forEach(function(e){
+   var lat=e.lat||(e.center&&e.center.lat);
+   var lon=e.lon||(e.center&&e.center.lon);
+   var nazwa=(e.tags&&e.tags.name)||"Szkoła Podstawowa";
+   if(!lat||!lon)return;
+   licznik++;
+   var klasa="zone-west";
+   if(lon>21.015&&lat>52.22)klasa="zone-east";
+   else if(lat<=52.22)klasa="zone-south";
+   var dom=nazwa.indexOf("366")>=0;
+   if(dom)klasa+=" zone-home";
+   var ikona=L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:dom?[22,22]:[14,14],iconAnchor:dom?[11,11]:[7,7]});
+   var marker=L.marker([lat,lon],{icon:ikona}).addTo(map);
+   marker.bindPopup("<b>"+(dom?"👑 ":"🏰 ")+nazwa+"</b><br><small>Kliknij ATAKUJ na dole ekranu.</small>");
+   marker.on("click",function(){
+    wybranaSzkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom,marker:marker};
+    odswiez();
+   });
+  });
+  feed("🟢 Załadowano "+licznik+" szkół. Kliknij kropkę na mapie!");
+ }catch(err){
+  feed("⚠️ Nie udało się pobrać szkół. Odśwież stronę.");
+ }
+}
+function czyPrzerwa(){
+ if(trybTestowy)return true;
+ var d=new Date(),dzien=d.getDay();
+ if(dzien===0||dzien===6)return true;
+ var m=d.getHours()*60+d.getMinutes();
+ var przerwy=[[525,535],[580,590],[635,650],[695,705],[750,765],[810,820],[865,875],[1140,1200]];
+ return przerwy.some(function(p){return m>=p[0]&&m<p[1];});
+}
+function aktualizujZegar(){
+ var b=el("break-banner");
+ if(czyPrzerwa()){
+  b.className="";
+  b.textContent=trybTestowy?"🔥 TRYB TESTOWY: ATAKI ODBLOKOWANE":"🔥 PRZERWA TRWA! CZAS BITWY O SZKOŁY";
+ }else{
+  b.className="peace";
+  b.textContent="🛡️ TRWA LEKCJA — ZAMKI SĄ BEZPIECZNE";
+ }
+ el("btn-test").textContent=trybTestowy?"🛠 Test: ON":"🛠 Test: OFF";
+ aktualizujPrzycisk();
+}
+function aktualizujPrzycisk(){
+ var btn=el("btn-attack");
+ if(!czyPrzerwa()){btn.disabled=true;btn.textContent="🔒 Czekaj na przerwę";return;}
+ if(!wybranaSzkola){btn.disabled=true;btn.textContent="👆 Kliknij szkołę na mapie";return;}
+ btn.disabled=energia<5;
+ btn.textContent=(wybranaSzkola.dom?"🛡 Wesprzyj: ":"⚔ Atakuj: ")+wybranaSzkola.nazwa.slice(0,20)+" (-5⚡)";
+}
+el("btn-attack").addEventListener("click",function(){
+ if(!wybranaSzkola||energia<5||!czyPrzerwa())return;
+ energia-=5;mojeAtaki++;
+ var sila=8+Math.floor(Math.random()*10);
+ if(wybranaSzkola.wschod){
+  punktyWschod+=sila;
+  feed("🔵 Prawy Brzeg zdobywa +"+sila+" pkt za "+wybranaSzkola.nazwa+"!");
+ }else{
+  punktyWschod+=sila;punktyZachod=Math.max(50,punktyZachod-Math.floor(sila/2));
+  feed("⚔️ Atak na "+wybranaSzkola.nazwa+"! Prawy Brzeg +"+sila+" pkt!");
+ }
+ if(mojeAtaki%5===0){klejnoty+=5;feed("💎 Bonus za 5 ataków: +5 klejnotów!");}
+ odswiez();
+});
+el("btn-test").addEventListener("click",function(){
+ trybTestowy=!trybTestowy;
+ aktualizujZegar();
+});
+el("btn-gps").addEventListener("click",function(){
+ if(!navigator.geolocation){feed("⚠️ Brak GPS w tej przeglądarce.");return;}
+ feed("📍 Szukam Twojej lokalizacji...");
+ navigator.geolocation.getCurrentPosition(function(pos){
+  var lat=pos.coords.latitude,lon=pos.coords.longitude;
+  map.setView([lat,lon],14);
+  L.circleMarker([lat,lon],{radius:10,color:"#ffd700",fillColor:"#ffd700",fillOpacity:.8}).addTo(map)
+   .bindPopup("📍 Tu jesteś!").openPopup();
+  feed("📍 Znaleziono Cię. Kliknij najbliższą szkołę!");
+ },function(){
+  feed("⚠️ Nie zezwolono na GPS. Mapa zostaje na Warszawie.");
+ });
+});
+var feedWiadomosci=[
+"🔴 NA ŻYWO: SP 366 broni Tarchomina!",
+"🔴 NA ŻYWO: Bielany szykują kontratak...",
+"🔴 NA ŻYWO: Praga zdobywa punkty na przerwie!",
+"🔴 NA ŻYWO: Ursynów przechodzi do ofensywy!",
+"🔴 NA ŻYWO: Białołęka trzyma prawy brzeg!"
+];
+var feedIdx=0;
+setInterval(function(){
+ if(energia<50)energia++;
+ if(Math.random()<0.5)punktyZachod+=2;else punktyWschod+=2;
+ odswiez();
+},15000);
+setInterval(function(){
+ feed(feedWiadomosci[feedIdx%feedWiadomosci.length]);
+ feedIdx++;
+},20000);
+setInterval(aktualizujZegar,1000);
+zaladujSzkoly();
+aktualizujZegar();
+odswiez();
+</script>
+</body>
+</html>
