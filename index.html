@@ -29,10 +29,11 @@ body{background:#070b14;color:#fff;overflow:hidden;height:100dvh;display:flex;fl
 .zone-home{width:20px;height:20px;background:#ffd700;box-shadow:0 0 14px #ffd700,0 0 28px #ffd700}
 #hud-bottom{position:relative;z-index:1000;background:rgba(10,16,30,.96);padding:10px 14px;border-top:1px solid #ff2a6d55;display:flex;flex-direction:column;gap:8px}
 .controls{display:flex;gap:8px}
-button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;font-size:14px}
+button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6px;font-size:14px}
 #btn-attack{flex:2;background:linear-gradient(90deg,#ff2a6d,#ff0055);color:#fff;text-transform:uppercase}
 #btn-attack:disabled{background:#1e293b;color:#64748b}
-#btn-gps,#btn-test{flex:1;background:#131c31;color:#00f3ff;border:1px solid #00f3ff55;font-size:12px}
+#btn-gps,#btn-test,#btn-home{flex:1;background:#131c31;color:#00f3ff;border:1px solid #00f3ff55;font-size:12px}
+#btn-home{color:#ffd700;border-color:#ffd70088}
 #live-feed{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f172a;color:#fff;border:1px solid #00f3ff}
 </style>
@@ -44,7 +45,7 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;f
 <div class="resources"><span>⚡ <b id="energy">50</b>/50</span><span>💎 <b id="gems">20</b></span></div>
 </div>
 <div class="tug-labels">
-<span class="team-left">PRAWY BRZEG (SP 366) <b id="score-east">54%</b></span>
+<span class="team-left">PRAWY BRZEG (SP 342) <b id="score-east">54%</b></span>
 <span class="team-right"><b id="score-west">46%</b> LEWY BRZEG</span>
 </div>
 <div class="tug-bar"><div class="tug-fill" id="tug-fill"></div></div>
@@ -53,20 +54,22 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px;f
 <div id="map"></div>
 <div id="hud-bottom">
 <div class="controls">
-<button id="btn-gps">📍 Mój GPS</button>
+<button id="btn-gps">📍 GPS</button>
+<button id="btn-home">👑 Moja SP 342</button>
 <button id="btn-attack" disabled>👆 Kliknij szkołę</button>
 <button id="btn-test">🛠 Test: ON</button>
 </div>
 <div id="live-feed">🔴 NA ŻYWO: Ładowanie szkół z mapy Warszawy...</div>
 </div>
 <script>
+var MOJA_SZKOLA="342";
 var map=L.map("map",{zoomControl:false}).setView([52.275,20.98],11);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
  attribution:"© OpenStreetMap",maxZoom:18
 }).addTo(map);
 var energia=50, klejnoty=20;
 var punktyWschod=540, punktyZachod=460;
-var wybranaSzkola=null, trybTestowy=true;
+var wybranaSzkola=null, mojaSzkola=null, trybTestowy=true;
 var mojeAtaki=0;
 try{
  var zapis=JSON.parse(localStorage.getItem("wojnaSzkol")||"null");
@@ -104,17 +107,19 @@ async function zaladujSzkoly(){
    var klasa="zone-west";
    if(lon>21.015&&lat>52.22)klasa="zone-east";
    else if(lat<=52.22)klasa="zone-south";
-   var dom=nazwa.indexOf("366")>=0;
+   var dom=nazwa.indexOf(MOJA_SZKOLA)>=0;
    if(dom)klasa+=" zone-home";
    var ikona=L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:dom?[20,20]:[10,10],iconAnchor:dom?[10,10]:[5,5]});
    var marker=L.marker([lat,lon],{icon:ikona}).addTo(map);
-   marker.bindPopup("<b>"+(dom?"👑 ":"🏰 ")+nazwa+"</b><br><small>Kliknij ATAKUJ na dole ekranu.</small>");
+   marker.bindPopup("<b>"+(dom?"👑 TWOJA SZKOŁA: ":"🏰 ")+nazwa+"</b><br><small>Kliknij przycisk na dole ekranu.</small>");
+   var szkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom,marker:marker};
+   if(dom&&!mojaSzkola)mojaSzkola=szkola;
    marker.on("click",function(){
-    wybranaSzkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom,marker:marker};
+    wybranaSzkola=szkola;
     odswiez();
    });
   });
-  feed("🟢 Załadowano "+licznik+" szkół. Kliknij kropkę na mapie!");
+  feed("🟢 Załadowano "+licznik+" szkół. Kliknij 👑 Moja SP 342!");
  }catch(err){
   feed("⚠️ Nie udało się pobrać szkół. Odśwież stronę.");
  }
@@ -142,15 +147,26 @@ function aktualizujZegar(){
 function aktualizujPrzycisk(){
  var btn=el("btn-attack");
  if(!czyPrzerwa()){btn.disabled=true;btn.textContent="🔒 Czekaj na przerwę";return;}
- if(!wybranaSzkola){btn.disabled=true;btn.textContent="👆 Kliknij szkołę na mapie";return;}
+ if(!wybranaSzkola){btn.disabled=true;btn.textContent="👆 Kliknij szkołę";return;}
  btn.disabled=energia<5;
- btn.textContent=(wybranaSzkola.dom?"🛡 Wesprzyj: ":"⚔ Atakuj: ")+wybranaSzkola.nazwa.slice(0,20)+" (-5⚡)";
+ btn.textContent=(wybranaSzkola.dom?"🛡 Wesprzyj SP 342":"⚔ Atakuj: "+wybranaSzkola.nazwa.slice(0,16))+" (-5⚡)";
 }
+el("btn-home").addEventListener("click",function(){
+ if(!mojaSzkola){feed("⏳ Szkoły jeszcze się ładują, poczekaj chwilę.");return;}
+ map.setView([mojaSzkola.lat,mojaSzkola.lon],15);
+ wybranaSzkola=mojaSzkola;
+ mojaSzkola.marker.openPopup();
+ feed("👑 To Twoja szkoła: "+mojaSzkola.nazwa);
+ odswiez();
+});
 el("btn-attack").addEventListener("click",function(){
  if(!wybranaSzkola||energia<5||!czyPrzerwa())return;
  energia-=5;mojeAtaki++;
  var sila=8+Math.floor(Math.random()*10);
- if(wybranaSzkola.wschod){
+ if(wybranaSzkola.dom){
+  punktyWschod+=sila;
+  feed("🛡️ Wspierasz SP 342! Prawy Brzeg +"+sila+" pkt!");
+ }else if(wybranaSzkola.wschod){
   punktyWschod+=sila;
   feed("🔵 Prawy Brzeg zdobywa +"+sila+" pkt za "+wybranaSzkola.nazwa+"!");
  }else{
@@ -178,7 +194,7 @@ el("btn-gps").addEventListener("click",function(){
  });
 });
 var feedWiadomosci=[
-"🔴 NA ŻYWO: SP 366 broni Tarchomina!",
+"🔴 NA ŻYWO: SP 342 broni swojej dzielnicy!",
 "🔴 NA ŻYWO: Bielany szykują kontratak...",
 "🔴 NA ŻYWO: Praga zdobywa punkty na przerwie!",
 "🔴 NA ŻYWO: Ursynów przechodzi do ofensywy!",
