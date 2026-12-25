@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wojna Szkół — Walka AR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#070b14;color:#fff;height:100dvh;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+#setup{align-items:center;justify-content:center;padding:24px;gap:16px;background:radial-gradient(circle at 50% 20%,#123,#070b14 70%)}
+#setup h1{color:#00f3ff;text-align:center;font-size:28px;text-shadow:0 0 14px #00f3ff88}
+#setup p{color:#94a3b8;text-align:center}
+#nick{width:100%;max-width:340px;padding:15px;border-radius:12px;border:2px solid #00f3ff;background:#0f172a;color:#fff;font-size:18px;text-align:center}
+.classes{display:flex;gap:10px;width:100%;max-width:380px}
+.classCard{flex:1;background:rgba(15,23,42,.9);border:2px solid #334155;border-radius:16px;padding:16px 4px;color:#fff;font-weight:bold;font-size:15px}
+.classCard .ci{display:block;font-size:52px;margin-bottom:6px}
+.classCard small{display:block;color:#94a3b8;font-weight:normal;margin-top:5px;line-height:1.35}
+.classCard.selected{border-color:#ffd700;box-shadow:0 0 16px #ffd70088;background:rgba(60,45,5,.85)}
+#startBtn{width:100%;max-width:340px;padding:17px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff2a6d,#ff0055);color:#fff;font-size:19px;font-weight:800}
+#backLink{color:#00f3ff;text-decoration:none;font-weight:bold}
+#camera{position:absolute;inset:0;width:100vw;height:100vh;object-fit:cover;background:radial-gradient(circle at 50% 35%,#1e3a5f,#070b14 75%)}
+#battleUI{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:14px}
+.panel{background:rgba(7,11,20,.72);border:1px solid #00f3ff66;border-radius:14px;padding:10px 12px;backdrop-filter:blur(3px)}
+#topPanel{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#arenaName{color:#ffd700;font-weight:800}
+.hpWrap{flex:1}
+.hpLabel{font-size:13px;font-weight:bold;margin-bottom:4px;display:flex;justify-content:space-between}
+.hpBar{height:14px;background:#1e293b;border-radius:8px;overflow:hidden;border:1px solid #ffffff44}
+.hpFill{height:100%;width:100%;background:linear-gradient(90deg,#2ee66b,#a3e635);transition:width .3s}
+#enemyHpFill{background:linear-gradient(90deg,#ff2a6d,#ff7a00)}
+#enemyZone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#enemyPanel{width:min(88vw,360px);text-align:center}
+#enemyName{font-weight:800;font-size:18px;margin-bottom:6px}
+#enemy{font-size:150px;line-height:1;filter:drop-shadow(0 14px 18px rgba(0,0,0,.65));animation:breathe 2.2s ease-in-out infinite}
+#enemy.hit{animation:shake .35s}
+#enemy.attacking{animation:lunge .4s}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-18px) rotate(-4deg)}45%{transform:translateX(16px) rotate(4deg)}70%{transform:translateX(-10px)}}
+@keyframes lunge{0%,100%{transform:scale(1)}45%{transform:scale(1.35) translateY(26px)}}
+#slash{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-25deg);font-size:170px;opacity:0;pointer-events:none;z-index:5}
+#slash.show{animation:slashAnim .35s}
+@keyframes slashAnim{0%{opacity:0;transform:translate(-70%,-70%) rotate(-45deg) scale(.6)}35%{opacity:1}100%{opacity:0;transform:translate(-30%,-30%) rotate(-10deg) scale(1.25)}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#flash.show{animation:flashAnim .25s}
+@keyframes flashAnim{0%{opacity:.55}100%{opacity:0}}
+#msg{text-align:center;font-weight:800;font-size:17px;min-height:26px;text-shadow:0 2px 5px #000}
+#controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.action{border:0;border-radius:16px;padding:16px 4px;color:#fff;font-weight:800;font-size:16px}
+.action .ai{display:block;font-size:34px}
+.action:disabled{opacity:.4}
+#attackBtn{background:linear-gradient(180deg,#ff2a6d,#b3003b);border:2px solid #ff8fab}
+#shieldBtn{background:linear-gradient(180deg,#1565c0,#0d2f66);border:2px solid #64b5f6}
+#shieldBtn.on{box-shadow:0 0 20px #42a5f5;border-color:#fff}
+#potionBtn{background:linear-gradient(180deg,#7b1fa2,#3d0a57);border:2px solid #ce93d8}
+#end{align-items:center;justify-content:center;padding:24px;gap:16px;background:rgba(7,11,20,.94);text-align:center;z-index:10}
+#endTitle{font-size:40px}
+#endText{font-size:19px;color:#cbd5e1;line-height:1.5}
+#mapBtn{display:block;width:100%;max-width:320px;padding:17px;border-radius:14px;background:#ffd700;color:#222;font-size:18px;font-weight:800;text-decoration:none}
+#againBtn{width:100%;max-width:320px;padding:15px;border:0;border-radius:14px;background:#1e293b;color:#00f3ff;font-size:16px;font-weight:bold}
+</style>
+</head>
+<body>
+<section id="setup" class="screen active">
+<h1>⚔️ WALKA AR<br>WOJNA SZKÓŁ</h1>
+<p>Wybierz postać i wpisz nick.<br>Potem kamera pokaże przeciwnika w Twojej szkole.</p>
+<input id="nick" maxlength="16" placeholder="Twój nick" autocomplete="off">
+<div class="classes">
+<button class="classCard selected" data-class="wojownik"><span class="ci">🛡️</span>Wojownik<small>Atak 10–20<br>Tarcza mocniejsza</small></button>
+<button class="classCard" data-class="mag"><span class="ci">🧙</span>Mag<small>Atak 14–26<br>ale słabsza tarcza</small></button>
+<button class="classCard" data-class="lucznik"><span class="ci">🏹</span>Łucznik<small>Atak 8–18<br>cooldown 0,6 s</small></button>
+</div>
+<button id="startBtn">📷 Rozpocznij walkę</button>
+<a id="backLink" href="index.html">← Wróć do mapy</a>
+</section>
+<section id="battle" class="screen">
+<video id="camera" autoplay playsinline muted></video>
+<div id="flash"></div>
+<div id="slash">🗡️</div>
+<div id="battleUI">
+<div class="panel" id="topPanel">
+<div id="arenaName">🏟️ Arena:<br>SP 342</div>
+<div class="hpWrap">
+<div class="hpLabel"><span id="playerLabel">Ty</span><span id="playerHpText">100/100</span></div>
+<div class="hpBar"><div class="hpFill" id="playerHpFill"></div></div>
+</div>
+</div>
+<div id="enemyZone">
+<div class="panel" id="enemyPanel">
+<div id="enemyName">Przeciwnik</div>
+<div class="hpLabel"><span>HP przeciwnika</span><span id="enemyHpText">100/100</span></div>
+<div class="hpBar"><div class="hpFill" id="enemyHpFill"></div></div>
+</div>
+<div id="enemy">👹</div>
+<div id="msg">Walka rozpoczęta!</div>
+</div>
+<div id="controls">
+<button class="action" id="attackBtn"><span class="ai">🗡️</span>Miecz<br><small>Atak</small></button>
+<button class="action" id="shieldBtn"><span class="ai">🛡️</span>Tarcza<br><small>Blok 2 s</small></button>
+<button class="action" id="potionBtn"><span class="ai">🧪</span>Mikstura<br><small>+25 HP</small></button>
+</div>
+</div>
+</section>
+<section id="end" class="screen">
+<div id="endTitle">🏆 Zwycięstwo!</div>
+<div id="endText"></div>
+<a id="mapBtn" href="index.html">🗺️ Wróć do mapy</a>
+<button id="againBtn">🔁 Walcz jeszcze raz</button>
+</section>
+<script>
+var KLASY={
+ wojownik:{ikona:"🛡️",min:10,max:20,cooldown:1000,blok:0.2},
+ mag:{ikona:"🧙",min:14,max:26,cooldown:1000,blok:0.55},
+ lucznik:{ikona:"🏹",min:8,max:18,cooldown:600,blok:0.35}
+};
+var WROGOWIE=[
+{nick:"Kuba z SP 366",ikona:"👹"},
+{nick:"Maja z SP 73",ikona:"🧌"},
+{nick:"Tymon z SP 30",ikona:"👺"},
+{nick:"Zosia z SP 258",ikona:"🦹‍♀️"},
+{nick:"Bartek z SP 53",ikona:"🧟"}
+];
+var wybranaKlasa="wojownik";
+var graczHp=100,wrogHp=100,wrog=null,stream=null;
+var tarczaDo=0,miksturaUzyta=false,walkaTrwa=false,botTimer=null;
+function el(id){return document.getElementById(id);}
+function pokaz(id){
+ document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});
+ el(id).classList.add("active");
+}
+document.querySelectorAll(".classCard").forEach(function(card){
+ card.addEventListener("click",function(){
+  document.querySelectorAll(".classCard").forEach(function(c){c.classList.remove("selected");});
+  card.classList.add("selected");
+  wybranaKlasa=card.dataset.class;
+ });
+});
+try{el("nick").value=localStorage.getItem("wojnaNick")||"";}catch(e){}
+function losuj(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+function odswiezHp(){
+ graczHp=Math.max(0,Math.min(100,graczHp));
+ wrogHp=Math.max(0,Math.min(100,wrogHp));
+ el("playerHpFill").style.width=graczHp+"%";
+ el("enemyHpFill").style.width=wrogHp+"%";
+ el("playerHpText").textContent=graczHp+"/100";
+ el("enemyHpText").textContent=wrogHp+"/100";
+}
+function wiadomosc(t){el("msg").textContent=t;}
+async function wlaczKamere(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  el("camera").srcObject=stream;
+ }catch(e){
+  wiadomosc("Brak kamery, walczysz na tle areny.");
+ }
+}
+function wylaczKamere(){
+ if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+}
+el("startBtn").addEventListener("click",async function(){
+ var nick=el("nick").value.trim()||"Bohater SP 342";
+ try{localStorage.setItem("wojnaNick",nick);}catch(e){}
+ graczHp=100;wrogHp=100;tarczaDo=0;miksturaUzyta=false;walkaTrwa=true;
+ wrog=WROGOWIE[Math.floor(Math.random()*WROGOWIE.length)];
+ el("playerLabel").textContent=KLASY[wybranaKlasa].ikona+" "+nick;
+ el("enemyName").textContent=wrog.nick;
+ el("enemy").textContent=wrog.ikona;
+ el("potionBtn").disabled=false;
+ el("attackBtn").disabled=false;
+ el("shieldBtn").disabled=false;
+ el("shieldBtn").classList.remove("on");
+ pokaz("battle");
+ odswiezHp();
+ wiadomosc("⚔️ "+wrog.nick+" staje Ci na drodze!");
+ await wlaczKamere();
+ zaplanujBota();
+});
+function zaplanujBota(){
+ clearTimeout(botTimer);
+ if(!walkaTrwa)return;
+ botTimer=setTimeout(atakBota,losuj(2000,3000));
+}
+function atakBota(){
+ if(!walkaTrwa)return;
+ var obrazenia=losuj(8,16);
+ var blok=Date.now()<tarczaDo;
+ if(blok)obrazenia=Math.max(1,Math.round(obrazenia*KLASY[wybranaKlasa].blok));
+ graczHp-=obrazenia;
+ el("enemy").classList.remove("attacking");
+ void el("enemy").offsetWidth;
+ el("enemy").classList.add("attacking");
+ el("flash").classList.remove("show");
+ void el("flash").offsetWidth;
+ el("flash").classList.add("show");
+ if(navigator.vibrate)navigator.vibrate(blok?30:90);
+ wiadomosc(blok?"🛡️ Blok! Przeciwnik zadaje tylko "+obrazenia+" HP.":"💥 Przeciwnik atakuje! Tracisz "+obrazenia+" HP.");
+ odswiezHp();
+ if(graczHp<=0){koniecWalki(false);return;}
+ zaplanujBota();
+}
+el("attackBtn").addEventListener("click",function(){
+ if(!walkaTrwa)return;
+ var k=KLASY[wybranaKlasa];
+ var obrazenia=losuj(k.min,k.max);
+ wrogHp-=obrazenia;
+ el("enemy").classList.remove("hit");
+ void el("enemy").offsetWidth;
+ el("enemy").classList.add("hit");
+ el("slash").textContent=k.ikona==="🏹"?"🏹":(k.ikona==="🧙"?"✨":"🗡️");
+ el("slash").classList.remove("show");
+ void el("slash").offsetWidth;
+ el("slash").classList.add("show");
+ if(navigator.vibrate)navigator.vibrate(35);
+ wiadomosc("⚔️ Trafiasz za "+obrazenia+" HP!");
+ odswiezHp();
+ el("attackBtn").disabled=true;
+ setTimeout(function(){if(walkaTrwa)el("attackBtn").disabled=false;},k.cooldown);
+ if(wrogHp<=0)koniecWalki(true);
+});
+el("shieldBtn").addEventListener("click",function(){
+ if(!walkaTrwa)return;
+ tarczaDo=Date.now()+2000;
+ el("shieldBtn").classList.add("on");
+ el("shieldBtn").disabled=true;
+ wiadomosc("🛡️ Tarcza aktywna przez 2 sekundy!");
+ setTimeout(function(){
+  el("shieldBtn").classList.remove("on");
+  if(walkaTrwa)el("shieldBtn").disabled=false;
+ },2000);
+});
+el("potionBtn").addEventListener("click",function(){
+ if(!walkaTrwa||miksturaUzyta)return;
+ miksturaUzyta=true;
+ graczHp+=25;
+ el("potionBtn").disabled=true;
+ wiadomosc("🧪 Mikstura leczy Cię o 25 HP!");
+ odswiezHp();
+});
+function koniecWalki(wygrana){
+ walkaTrwa=false;
+ clearTimeout(botTimer);
+ wylaczKamere();
+ var diamenty=wygrana?losuj(5,12):1;
+ el("endTitle").textContent=wygrana?"🏆 Zwycięstwo!":"💀 Porażka";
+ el("endText").innerHTML=wygrana
+  ?"Pokonałeś przeciwnika <b>"+wrog.nick+"</b>.<br>Zdobyte diamenty: <b>💎 "+diamenty+"</b><br>Zostało Ci "+graczHp+" HP."
+  :"<b>"+wrog.nick+"</b> wygrał tę walkę.<br>Diament pocieszenia: <b>💎 1</b><br>Spróbuj jeszcze raz albo wróć na mapę.";
+ pokaz("end");
+}
+el("againBtn").addEventListener("click",function(){pokaz("setup");});
+</script>
+</body>
+</html>
