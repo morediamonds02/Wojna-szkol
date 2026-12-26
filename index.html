@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Wojna Szkół — Warszawa</title>
+<title>Wojna Szkół — liga piłkarska</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -32,69 +32,45 @@ body{background:#070b14;color:#fff;overflow:hidden;height:100dvh;display:flex;fl
 button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6px;font-size:14px}
 #btn-attack{flex:2;background:linear-gradient(90deg,#ff2a6d,#ff0055);color:#fff;text-transform:uppercase}
 #btn-attack:disabled{background:#1e293b;color:#64748b}
-#btn-gps,#btn-test,#btn-home{flex:1;background:#131c31;color:#00f3ff;border:1px solid #00f3ff55;font-size:12px}
+#btn-gps,#btn-test,#btn-home,#btn-table{flex:1;background:#131c31;color:#00f3ff;border:1px solid #00f3ff55;font-size:12px}
 #btn-home{color:#ffd700;border-color:#ffd70088}
 #live-feed{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f172a;color:#fff;border:1px solid #00f3ff}
-#battle{position:absolute;inset:0;z-index:2000;background:linear-gradient(#2e7d32,#43a047 45%,#66bb6a 55%,#2e7d32);display:none;flex-direction:column}
-#battleTop{background:rgba(10,16,30,.92);padding:10px;text-align:center;font-weight:bold;font-size:15px}
-#arena{position:relative;flex:1;overflow:hidden}
-#river{position:absolute;left:0;right:0;top:48%;height:5%;background:#42a5f5;opacity:.8}
-.tower{position:absolute;left:50%;transform:translateX(-50%);font-size:64px;text-align:center;z-index:2}
-#towerEnemy{top:2%}
-#towerMine{bottom:2%}
-.towerName{font-size:13px;font-weight:bold;background:rgba(0,0,0,.55);border-radius:8px;padding:2px 8px;white-space:nowrap}
-.hpbar{width:110px;height:10px;background:#333;border-radius:6px;margin:3px auto;overflow:hidden}
-.hpfill{height:100%;background:#2ee66b}
-#towerEnemy .hpfill{background:#ff2a6d}
-.unit{position:absolute;transform:translate(-50%,-50%);font-size:38px;z-index:3;text-shadow:0 2px 3px rgba(0,0,0,.5)}
-.unit .uhp{display:block;width:36px;height:5px;background:#333;border-radius:3px;overflow:hidden;margin:0 auto}
-.unit .uhpf{display:block;height:100%;background:#2ee66b}
-.unit.enemy .uhpf{background:#ff2a6d}
-#battleBottom{background:rgba(10,16,30,.95);padding:10px}
-#elixirBar{height:16px;background:#2a1030;border-radius:8px;overflow:hidden;margin-bottom:8px;position:relative}
-#elixirFill{height:100%;background:linear-gradient(90deg,#e040fb,#ff80ab);width:50%}
-#elixirText{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:bold;line-height:16px}
-.cards{display:flex;gap:8px}
-.card{flex:1;background:linear-gradient(#5e35b1,#311b92);color:#fff;border:2px solid #ffd700;border-radius:12px;padding:8px 2px;font-size:13px}
-.card .ci{display:block;font-size:38px}
-.card:disabled{opacity:.4}
-#battleMsg{text-align:center;font-weight:bold;padding:6px;font-size:15px;min-height:32px}
-#closeBattle{width:100%;background:#ffd700;color:#222;display:none;margin-top:8px}
-#mission{position:absolute;inset:0;z-index:2100;background:rgba(7,11,20,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
-#mission h2{color:#ffd700}
-#missionBtn{background:#2e7d32;color:#fff;font-size:20px;padding:18px 28px;border-radius:16px}
-#missionClose{background:#37474f;color:#fff;padding:12px 22px}
-.fig{display:block;width:100%;height:100%;overflow:visible}
-.unit .fig{width:52px;height:56px}
-.unit.f4big .fig{width:66px;height:70px}
-.unit.walk .nl{animation:krok .42s ease-in-out infinite alternate}
-.unit.walk .nr{animation:krok .42s ease-in-out infinite alternate-reverse}
-.unit.walk .tul{animation:bujanie .42s ease-in-out infinite alternate}
-.unit.hit .reka{animation:cios .35s ease-out}
-.fig .skrz,.fig .skrz2{animation:skrzydlo .35s ease-in-out infinite alternate}
-.fig .skrz2{animation-name:skrzydlo2}
-@keyframes krok{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
-@keyframes bujanie{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-@keyframes cios{40%{transform:rotate(-105deg)}}
-@keyframes skrzydlo{to{transform:rotate(-30deg)}}
-@keyframes skrzydlo2{to{transform:rotate(30deg)}}
-.card .ci{height:44px}
-.card.low{opacity:.45}
-#btn-change{padding:4px 8px;font-size:12px;background:#131c31;color:#ffd700;border:1px solid #ffd70088}
 #picker{position:absolute;inset:0;z-index:2200;background:rgba(7,11,20,.97);display:none;flex-direction:column;padding:18px;gap:10px}
 #picker h2{color:#ffd700;text-align:center;font-size:20px}
 #pickSearch{padding:13px;border-radius:12px;border:2px solid #00f3ff;background:#0f172a;color:#fff;font-size:17px}
 #pickList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:center}
 #pickList button{flex:none;background:#131c31;color:#fff;border:1px solid #334155;text-align:left;padding:13px 10px}
 #pickClose{background:#37474f;color:#fff}
+#btn-change{padding:6px 10px;font-size:12px;background:#131c31;color:#ffd700;border:1px solid #ffd70088}
+#match,#table{position:absolute;inset:0;z-index:2000;display:none;flex-direction:column;background:#0b1620}
+#scoreBar{display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:bold;font-size:14px}
+#scoreBar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeName{color:#4fc3f7}#awayName{color:#ff6b8f;text-align:right}
+#score{font-size:24px}
+#clock{text-align:center;font-size:13px;color:#cbd5e1}
+#pitch{flex:1;width:100%;min-height:0;touch-action:none;display:block}
+#hint{text-align:center;font-weight:bold;padding:8px;font-size:14px;min-height:36px}
+#matchEnd{display:none;margin:0 12px 12px;background:#ffd700;color:#222}
+#quit{position:absolute;right:8px;top:38px;background:#37474f;color:#fff;padding:6px 10px;font-size:12px}
+#tableTitle{text-align:center;color:#ffd700;font-size:18px;padding:12px 8px 4px}
+#tableInfo{text-align:center;font-size:12px;color:#94a3b8;padding-bottom:6px}
+#tableBody{flex:1;overflow-y:auto;padding:0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 3px;text-align:center;border-bottom:1px solid #1e293b}
+td.n,th.n{text-align:left}
+tr.me{background:#5b4a00;font-weight:bold}
+tr.up td:first-child{background:#14532d}
+tr.down td:first-child{background:#7f1d1d}
+.tableBtns{display:flex;gap:8px;padding:8px}
+.tableBtns button{flex:1;background:#131c31;color:#fff;border:1px solid #334155}
 </style>
 </head>
 <body>
 <div id="hud-top">
 <div class="title-bar">
-<div class="game-title">🏰 WOJNA SZKÓŁ: WARSZAWA</div>
-<div class="resources"><span>⚡ <b id="energy">50</b>/50</span><span>💎 <b id="gems">20</b></span><button id="btn-change">✏️ Szkoła</button></div>
+<div class="game-title">⚽ WOJNA SZKÓŁ: WARSZAWA</div>
+<div class="resources"><button id="btn-change">✏️ Szkoła</button></div>
 </div>
 <div class="tug-labels">
 <span class="team-left"><span id="label-east">PRAWY BRZEG</span> <b id="score-east">54%</b></span>
@@ -105,27 +81,28 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 </div>
 <div id="map"></div>
 <div id="hud-bottom">
+<div class="controls"><button id="btn-attack" disabled>⏳ Ładowanie...</button></div>
 <div class="controls">
+<button id="btn-table">📊 Tabela</button>
+<button id="btn-home">👑 Moja szkoła</button>
 <button id="btn-gps">📍 GPS</button>
-<button id="btn-home">👑 Wybierz szkołę</button>
-<button id="btn-attack" disabled>👆 Kliknij szkołę</button>
 <button id="btn-test">🛠 Test: ON</button>
 </div>
-<div id="live-feed">🔴 NA ŻYWO: Ładowanie szkół z mapy Warszawy...</div>
+<div id="live-feed">Ładowanie szkół z mapy Warszawy...</div>
 </div>
-<div id="battle">
-<div id="battleTop"><span id="battleTitle">⚔️ Bitwa</span> · ⏱ <span id="battleTime">60</span>s</div>
-<div id="arena">
-<div id="river"></div>
-<div class="tower" id="towerEnemy">🏰<div class="towerName" id="enemyName">Wróg</div><div class="hpbar"><div class="hpfill" id="enemyHpFill"></div></div></div>
-<div class="tower" id="towerMine">🏰<div class="hpbar"><div class="hpfill" id="myHpFill"></div></div><div class="towerName" id="myName">👑</div></div>
+<div id="match">
+<div id="scoreBar"><span id="homeName"></span><b id="score">0:0</b><span id="awayName"></span></div>
+<div id="clock">⏱ 2:00</div>
+<canvas id="pitch"></canvas>
+<div id="hint"></div>
+<button id="matchEnd">📊 Zobacz tabelę</button>
+<button id="quit">✖ Wyjdź</button>
 </div>
-<div id="battleBottom">
-<div id="battleMsg">Wystawiaj postacie!</div>
-<div id="elixirBar"><div id="elixirFill"></div><div id="elixirText">🧪 5/10</div></div>
-<div class="cards" id="cards"></div>
-<button id="closeBattle">🏆 Wróć na mapę</button>
-</div>
+<div id="table">
+<div id="tableTitle"></div><div id="tableInfo"></div>
+<div id="tableBody"></div>
+<div class="tableBtns"><button id="prevL">◀ Wyższa liga</button><button id="nextL">Niższa liga ▶</button></div>
+<div class="tableBtns"><button id="tableClose">🗺️ Wróć na mapę</button></div>
 </div>
 <div id="picker">
 <h2>🏫 Wybierz swoją szkołę</h2>
@@ -133,16 +110,9 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 <div id="pickList"></div>
 <button id="pickClose">Później</button>
 </div>
-<div id="mission">
-<h2>🏚️ Szkoła wyzerowana!</h2>
-<p id="missionText"></p>
-<button id="missionBtn">🔨 Odbuduj: 0/20</button>
-<button id="missionClose">Później</button>
-</div>
 <script>
 var MOJA_SZKOLA="",szkoly=[];
 try{MOJA_SZKOLA=localStorage.getItem("wojnaMoja")||"";}catch(e){}
-var SILA_START=10000;
 var ZNANI_UCZNIOWIE={"342":930};
 var ZAPASOWE=[
 ["Szkoła Podstawowa nr 342",52.311,20.955],
@@ -170,78 +140,144 @@ var ZAPASOWE=[
 ];
 var map=L.map("map",{zoomControl:false}).setView([52.275,20.98],11);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:18}).addTo(map);
-var energia=50,klejnoty=20,punktyWschod=540,punktyZachod=460;
-var wybranaSzkola=null,mojaSzkola=null,trybTestowy=true,mojeAtaki=0;
-var sily={},uczCache={};
+var punktyWschod=540,punktyZachod=460,mojaSzkola=null,trybTestowy=true,uczCache={},liga=null;
 try{
  var z=JSON.parse(localStorage.getItem("wojnaSzkol2")||"null");
- if(z){energia=z.energia;klejnoty=z.klejnoty;punktyWschod=z.pw;punktyZachod=z.pz;mojeAtaki=z.ataki||0;sily=z.sily||{};uczCache=z.ucz||{};}
+ if(z){punktyWschod=z.pw;punktyZachod=z.pz;uczCache=z.ucz||{};}
+ liga=JSON.parse(localStorage.getItem("wojnaLiga")||"null");
 }catch(e){}
-function zapisz(){try{localStorage.setItem("wojnaSzkol2",JSON.stringify({energia:energia,klejnoty:klejnoty,pw:punktyWschod,pz:punktyZachod,ataki:mojeAtaki,sily:sily,ucz:uczCache}));}catch(e){}}
+function zapisz(){try{localStorage.setItem("wojnaSzkol2",JSON.stringify({pw:punktyWschod,pz:punktyZachod,ucz:uczCache}));if(liga)localStorage.setItem("wojnaLiga",JSON.stringify(liga));}catch(e){}}
 function el(id){return document.getElementById(id);}
 function feed(t){el("live-feed").textContent=t;}
-function silaSzkoly(nazwa){return sily[nazwa]===undefined?SILA_START:sily[nazwa];}
+function bezp(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function numerSzkoly(nazwa){var m=nazwa.match(/(\d{1,3})/);return m?m[1]:"";}
-function skrot(nazwa){if(!nazwa)return "Moja szkoła";var n=numerSzkoly(nazwa);return n?"SP "+n:nazwa.slice(0,18);}
-function uczniowieZnani(nazwa){return ZNANI_UCZNIOWIE[numerSzkoly(nazwa)]||uczCache[nazwa]||0;}
-function uczniowieOk(nazwa){
- var h=0;for(var i=0;i<nazwa.length;i++)h=(h*31+nazwa.charCodeAt(i))%100000;
- return 300+h%900;
+function skrot(nazwa){if(!nazwa)return "Moja szkoła";var n=numerSzkoly(nazwa);return n&&/podstaw|SP/i.test(nazwa)?"SP "+n:nazwa.slice(0,18);}
+function hasz(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%100000;return h;}
+
+/* ---------- LIGA ---------- */
+var W_LIDZE=24;
+function nowaLiga(moja){
+ var inne=szkoly.map(function(s){return s.nazwa;}).filter(function(n,i,a){return n!==moja&&a.indexOf(n)===i;});
+ inne.sort(function(a,b){return hasz(a+"x")-hasz(b+"x");});
+ var ile=Math.max(1,Math.ceil((inne.length+1)/W_LIDZE)),k=1;
+ while(inne.length+1<ile*W_LIDZE)inne.push("Akademia "+(k++));
+ var start=Math.min(2,ile-1);
+ inne.splice(start*W_LIDZE,0,moja);
+ var ligi=[];for(var i=0;i<ile;i++)ligi.push(inne.slice(i*W_LIDZE,(i+1)*W_LIDZE));
+ liga={zapas:szkoly.length<=ZAPASOWE.length,moja:moja,ligi:ligi,nr:start,sezon:1,kolejka:0,stat:{}};
+ zapisz();
 }
-function popupHtml(szkola,uczTekst){
- return "<b>"+(szkola.dom?"👑 TWOJA: ":"🏰 ")+szkola.nazwa+"</b><br>👥 Uczniowie: "+uczTekst+"<br>💪 Siła: "+silaSzkoly(szkola.nazwa)+" / "+SILA_START;
+/* terminarz "każdy z każdym" metodą karuzeli */
+function pary(druzyny,kolejka){
+ var n=druzyny.length,reszta=druzyny.slice(1),r=kolejka%(n-1);
+ var kolo=[druzyny[0]].concat(reszta.slice(r),reszta.slice(0,r)),p=[];
+ for(var i=0;i<n/2;i++)p.push([kolo[i],kolo[n-1-i]]);
+ return p;
 }
-async function pobierzUczniow(szkola){
- var znana=ZNANI_UCZNIOWIE[numerSzkoly(szkola.nazwa)];
- if(znana){szkola.marker.setPopupContent(popupHtml(szkola,znana+" (prawdziwa liczba)"));return;}
- if(uczCache[szkola.nazwa]){szkola.marker.setPopupContent(popupHtml(szkola,uczCache[szkola.nazwa]+" (prawdziwa liczba)"));return;}
- try{
-  var r=await fetch("https://szkoly.compabase.com/mcp",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},
-   body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"school_details",arguments:{school:szkola.nazwa,town:"Warszawa"}}})
-  });
-  var tekst=await r.text();
-  var czysty=tekst.replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\s/g," ");
-  var m=czysty.match(/[Uu]czni\w*[^0-9]{0,20}(\d{2,5})/)||czysty.match(/(\d{2,5})\s*uczn/)||czysty.match(/pupils?[^0-9]{0,20}(\d{2,5})/i);
-  if(m&&+m[1]>=30&&+m[1]<=5000){
-   uczCache[szkola.nazwa]=+m[1];zapisz();
-   szkola.marker.setPopupContent(popupHtml(szkola,m[1]+" (prawdziwa liczba)"));
-   feed("👥 "+szkola.nazwa+": "+m[1]+" uczniów");
-  }else szkola.marker.setPopupContent(popupHtml(szkola,"ok. "+uczniowieOk(szkola.nazwa)+" (przybliżona)"));
- }catch(e){
-  szkola.marker.setPopupContent(popupHtml(szkola,"ok. "+uczniowieOk(szkola.nazwa)+" (przybliżona)"));
+function rywal(){
+ var p=pary(liga.ligi[liga.nr],liga.kolejka);
+ for(var i=0;i<p.length;i++){if(p[i][0]===liga.moja)return p[i][1];if(p[i][1]===liga.moja)return p[i][0];}
+}
+function stat(n){return liga.stat[n]||(liga.stat[n]={m:0,pkt:0,gz:0,gs:0});}
+function wpisz(a,b,ga,gb){
+ var x=stat(a),y=stat(b);x.m++;y.m++;x.gz+=ga;x.gs+=gb;y.gz+=gb;y.gs+=ga;
+ if(ga>gb)x.pkt+=3;else if(gb>ga)y.pkt+=3;else{x.pkt++;y.pkt++;}
+}
+function moc(n){return 1+(hasz(n)%100)/100;}
+function losGole(sila){var g=0;for(var i=0;i<5;i++)if(Math.random()<0.18*sila)g++;return g;}
+function posortowane(druzyny){
+ return druzyny.slice().sort(function(a,b){var x=stat(a),y=stat(b);return y.pkt-x.pkt||(y.gz-y.gs)-(x.gz-x.gs)||y.gz-x.gz||a.localeCompare(b,"pl");});
+}
+function zakonczKolejke(mojeGole,jegoGole){
+ var r=rywal();
+ pary(liga.ligi[liga.nr],liga.kolejka).forEach(function(p){
+  if(p[0]===liga.moja||p[1]===liga.moja)return;
+  wpisz(p[0],p[1],losGole(moc(p[0])),losGole(moc(p[1])));
+ });
+ wpisz(liga.moja,r,mojeGole,jegoGole);
+ liga.kolejka++;
+ var info="";
+ if(liga.kolejka>=W_LIDZE-1)info=koniecSezonu();
+ zapisz();return info;
+}
+function koniecSezonu(){
+ var nr=liga.nr,tab=posortowane(liga.ligi[nr]),msc=tab.indexOf(liga.moja)+1,nowy=nr;
+ var info="Koniec sezonu "+liga.sezon+": "+msc+". miejsce.";
+ if(msc<=3&&nr>0){nowy=nr-1;info+=" AWANS!";}
+ else if(msc>W_LIDZE-3&&nr<liga.ligi.length-1){nowy=nr+1;info+=" Spadek.";}
+ else if(msc===1&&nr===0)info+=" MISTRZOSTWO WARSZAWY!";
+ /* wymiana trzech drużyn między ligami */
+ if(nr>0){
+  var gora=liga.ligi[nr-1],awans=tab.slice(0,3),spadek=gora.slice(-3);
+  liga.ligi[nr-1]=gora.slice(0,-3).concat(awans);
+  tab=spadek.concat(tab.slice(3));
  }
+ if(nr<liga.ligi.length-1){
+  var dol=liga.ligi[nr+1],leca=tab.slice(-3),ida=dol.slice(0,3);
+  liga.ligi[nr+1]=leca.concat(dol.slice(3));
+  tab=tab.slice(0,-3).concat(ida);
+ }
+ liga.ligi[nr]=tab;
+ liga.nr=nowy;liga.sezon++;liga.kolejka=0;liga.stat={};
+ return info;
+}
+var ogladana=0;
+function pokazTabele(info){
+ if(!liga){wyborSzkoly();return;}
+ el("table").style.display="flex";ogladana=liga.nr;rysujTabele(info);
+}
+function rysujTabele(info){
+ var moja=ogladana===liga.nr,t=moja?posortowane(liga.ligi[ogladana]):liga.ligi[ogladana];
+ el("tableTitle").textContent="🏆 "+(ogladana+1)+". Liga Szkół";
+ el("tableInfo").textContent=info||"Sezon "+liga.sezon+" · rozegrane kolejki: "+liga.kolejka+"/"+(W_LIDZE-1);
+ var h='<table><tr><th>#</th><th class="n">Szkoła</th><th>M</th><th>Bramki</th><th>Pkt</th></tr>';
+ t.forEach(function(n,i){
+  var s=moja?stat(n):{m:0,pkt:0,gz:0,gs:0},k=n===liga.moja?"me":"";
+  if(i<3&&ogladana>0)k+=" up";if(i>=t.length-3&&ogladana<liga.ligi.length-1)k+=" down";
+  h+='<tr class="'+k+'"><td>'+(i+1)+'</td><td class="n">'+bezp(skrot(n))+"</td><td>"+s.m+"</td><td>"+s.gz+":"+s.gs+"</td><td><b>"+s.pkt+"</b></td></tr>";
+ });
+ el("tableBody").innerHTML=h+"</table>";
+ el("prevL").disabled=ogladana===0;el("nextL").disabled=ogladana===liga.ligi.length-1;
+}
+
+/* ---------- MAPA I SZKOŁY ---------- */
+function popupHtml(sz,ucz){
+ var h="<b>"+(sz.dom?"👑 TWOJA: ":"🏫 ")+bezp(sz.nazwa)+"</b><br>👥 Uczniowie: "+ucz;
+ if(liga)liga.ligi.forEach(function(l,i){if(l.indexOf(sz.nazwa)>=0)h+="<br>🏆 "+(i+1)+". Liga";});
+ return h;
+}
+async function pobierzUczniow(sz){
+ var znana=ZNANI_UCZNIOWIE[numerSzkoly(sz.nazwa)]||uczCache[sz.nazwa];
+ if(znana){sz.marker.setPopupContent(popupHtml(sz,znana));return;}
+ try{
+  var r=await fetch("https://szkoly.compabase.com/mcp",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},
+   body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"school_details",arguments:{school:sz.nazwa,town:"Warszawa"}}})});
+  var t=(await r.text()).replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\s/g," ");
+  var m=t.match(/[Uu]czni\w*[^0-9]{0,20}(\d{2,5})/)||t.match(/(\d{2,5})\s*uczn/)||t.match(/pupils?[^0-9]{0,20}(\d{2,5})/i);
+  if(m&&+m[1]>=30&&+m[1]<=5000){uczCache[sz.nazwa]=+m[1];zapisz();sz.marker.setPopupContent(popupHtml(sz,m[1]));return;}
+ }catch(e){}
+ sz.marker.setPopupContent(popupHtml(sz,"brak danych"));
 }
 function ikonaSzkoly(sz){
  var klasa="zone-west";
- if(sz.wschod&&sz.lat>52.22)klasa="zone-east";
- else if(sz.lat<=52.22)klasa="zone-south";
+ if(sz.wschod&&sz.lat>52.22)klasa="zone-east";else if(sz.lat<=52.22)klasa="zone-south";
  if(sz.dom)klasa+=" zone-home";
- if(silaSzkoly(sz.nazwa)<=0)klasa+=" zone-dead";
  return L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:sz.dom?[22,22]:[12,12],iconAnchor:sz.dom?[11,11]:[6,6]});
 }
 function dodajSzkole(nazwa,lat,lon){
- var dom=nazwa===MOJA_SZKOLA;
- var szkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom};
- var marker=L.marker([lat,lon],{icon:ikonaSzkoly(szkola)}).addTo(map);
- szkola.marker=marker;szkoly.push(szkola);
- if(dom&&!mojaSzkola)mojaSzkola=szkola;
- marker.bindPopup(popupHtml(szkola,"pobieram..."));
- marker.on("click",function(){
-  wybranaSzkola=szkola;
-  marker.setPopupContent(popupHtml(szkola,"pobieram..."));
-  pobierzUczniow(szkola);
-  odswiez();
- });
+ var sz={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:nazwa===MOJA_SZKOLA};
+ sz.marker=L.marker([lat,lon],{icon:ikonaSzkoly(sz)}).addTo(map);szkoly.push(sz);
+ if(sz.dom&&!mojaSzkola)mojaSzkola=sz;
+ sz.marker.bindPopup(popupHtml(sz,"pobieram..."));
+ sz.marker.on("click",function(){sz.marker.setPopupContent(popupHtml(sz,"pobieram..."));pobierzUczniow(sz);});
 }
 function ustawSzkole(sz){
  MOJA_SZKOLA=sz.nazwa;mojaSzkola=sz;
  try{localStorage.setItem("wojnaMoja",sz.nazwa);}catch(e){}
  szkoly.forEach(function(x){x.dom=x.nazwa===MOJA_SZKOLA;x.marker.setIcon(ikonaSzkoly(x));});
- el("picker").style.display="none";
- wybranaSzkola=sz;map.setView([sz.lat,sz.lon],15);
- feed("👑 Twoja szkoła: "+sz.nazwa);odswiez();
+ el("picker").style.display="none";map.setView([sz.lat,sz.lon],15);
+ if(!liga||liga.moja!==sz.nazwa)nowaLiga(sz.nazwa);
+ feed("👑 "+skrot(sz.nazwa)+" gra w "+(liga.nr+1)+". lidze!");odswiez();
 }
 function listaSzkol(){
  var box=el("pickList"),q=el("pickSearch").value.trim().toLowerCase();box.innerHTML="";
@@ -255,22 +291,16 @@ function listaSzkol(){
 }
 function wyborSzkoly(){el("pickSearch").value="";el("picker").style.display="flex";listaSzkol();}
 function odswiez(){
- el("energy").textContent=energia;el("gems").textContent=klejnoty;
  var proc=Math.round(punktyWschod*100/(punktyWschod+punktyZachod));
- el("score-east").textContent=proc+"%";el("score-west").textContent=(100-proc)+"%";
- el("tug-fill").style.width=proc+"%";
+ el("score-east").textContent=proc+"%";el("score-west").textContent=(100-proc)+"%";el("tug-fill").style.width=proc+"%";
  el("label-east").textContent="PRAWY BRZEG"+(mojaSzkola&&mojaSzkola.wschod?" ("+skrot(MOJA_SZKOLA)+")":"");
  el("label-west").textContent="LEWY BRZEG"+(mojaSzkola&&!mojaSzkola.wschod?" ("+skrot(MOJA_SZKOLA)+")":"");
- el("btn-home").textContent="👑 "+(MOJA_SZKOLA?skrot(MOJA_SZKOLA):"Wybierz szkołę");
+ el("btn-home").textContent="👑 "+(MOJA_SZKOLA?skrot(MOJA_SZKOLA):"Wybierz");
  aktualizujPrzycisk();zapisz();
 }
 async function zaladujSzkoly(){
  var query='[out:json][timeout:20];(node["amenity"="school"]["name"~"Podstawowa|SP ",i](52.08,20.78,52.42,21.25);way["amenity"="school"]["name"~"Podstawowa|SP ",i](52.08,20.78,52.42,21.25););out center;';
- var serwery=[
-  "https://overpass-api.de/api/interpreter?data=",
-  "https://overpass.kumi.systems/api/interpreter?data=",
-  "https://overpass.nchc.org.tw/api/interpreter?data="
- ];
+ var serwery=["https://overpass-api.de/api/interpreter?data=","https://overpass.kumi.systems/api/interpreter?data=","https://overpass.nchc.org.tw/api/interpreter?data="];
  for(var s=0;s<serwery.length;s++){
   try{
    feed("⏳ Pobieram szkoły, serwer "+(s+1)+"/3...");
@@ -278,25 +308,24 @@ async function zaladujSzkoly(){
    if(!r.ok)continue;
    var data=await r.json();
    if(!data.elements||data.elements.length<10)continue;
-   var licznik=0;
    data.elements.forEach(function(e){
     var lat=e.lat||(e.center&&e.center.lat),lon=e.lon||(e.center&&e.center.lon);
-    var nazwa=(e.tags&&e.tags.name)||"Szkoła Podstawowa";
-    if(!lat||!lon)return;
-    licznik++;dodajSzkole(nazwa,lat,lon);
+    if(lat&&lon)dodajSzkole((e.tags&&e.tags.name)||"Szkoła Podstawowa",lat,lon);
    });
-   feed("🟢 Załadowano "+licznik+" szkół. Kliknij szkołę!");
-   poZaladowaniu();
-   return;
+   feed("🟢 Załadowano "+szkoly.length+" szkół.");poZaladowaniu();return;
   }catch(e){}
  }
  ZAPASOWE.forEach(function(s){dodajSzkole(s[0],s[1],s[2]);});
- feed("🟡 Serwery zajęte, pokazuję "+ZAPASOWE.length+" szkół z listy zapasowej.");
- poZaladowaniu();
+ feed("🟡 Serwery zajęte, pokazuję "+ZAPASOWE.length+" szkół z listy zapasowej.");poZaladowaniu();
 }
 function poZaladowaniu(){
- if(mojaSzkola){odswiez();return;}
+ var pelna=szkoly.length>ZAPASOWE.length;
+ if(MOJA_SZKOLA&&(!liga||liga.moja!==MOJA_SZKOLA||(liga.zapas&&pelna))){
+  if(liga&&liga.zapas&&pelna)feed("🏆 Doszła pełna lista szkół, ligi ułożone od nowa.");
+  nowaLiga(MOJA_SZKOLA);
+ }
  if(!MOJA_SZKOLA)wyborSzkoly();
+ odswiez();
 }
 function czyPrzerwa(){
  if(trybTestowy)return true;
@@ -306,28 +335,261 @@ function czyPrzerwa(){
 }
 function aktualizujZegar(){
  var b=el("break-banner");
- if(czyPrzerwa()){b.className="";b.textContent=trybTestowy?"🔥 TRYB TESTOWY: ATAKI ODBLOKOWANE":"🔥 PRZERWA TRWA! CZAS BITWY O SZKOŁY";}
- else{b.className="peace";b.textContent="🛡️ TRWA LEKCJA — ZAMKI SĄ BEZPIECZNE";}
+ if(czyPrzerwa()){b.className="";b.textContent=trybTestowy?"🔥 TRYB TESTOWY: MECZE ODBLOKOWANE":"🔥 PRZERWA! CZAS NA MECZ";}
+ else{b.className="peace";b.textContent="🛡️ TRWA LEKCJA — BOISKO ZAMKNIĘTE";}
  el("btn-test").textContent=trybTestowy?"🛠 Test: ON":"🛠 Test: OFF";
  aktualizujPrzycisk();
 }
 function aktualizujPrzycisk(){
  var btn=el("btn-attack");
+ if(!liga){btn.disabled=!szkoly.length;btn.textContent=szkoly.length?"👑 Wybierz swoją szkołę":"⏳ Ładowanie...";return;}
  if(!czyPrzerwa()){btn.disabled=true;btn.textContent="🔒 Czekaj na przerwę";return;}
- if(!wybranaSzkola){btn.disabled=true;btn.textContent="👆 Kliknij szkołę";return;}
- if(!mojaSzkola){btn.disabled=false;btn.textContent="👑 Wybierz swoją szkołę";return;}
- if(wybranaSzkola.dom){btn.disabled=true;btn.textContent="👑 To Twoja szkoła";return;}
- if(silaSzkoly(wybranaSzkola.nazwa)<=0){btn.disabled=false;btn.textContent="🏚️ Misja odbudowy";return;}
- btn.disabled=energia<5;
- btn.textContent="⚔ Bitwa: "+wybranaSzkola.nazwa.slice(0,14)+" (-5⚡)";
+ btn.disabled=false;btn.textContent="⚽ Graj mecz z "+skrot(rywal());
 }
+
+/* ---------- MECZ ---------- */
+var mecz=null,cv=el("pitch"),g=cv.getContext("2d"),skala=1,ox=0,oy=0;
+var BAZA=[[50,146],[28,116],[72,116],[30,84],[68,84]];
+function dl(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function ogr(v,a,b){return Math.max(a,Math.min(b,v));}
+function startMeczu(){
+ var r=rywal(),m=moc(r)+Math.max(0,2-liga.nr)*0.12;
+ mecz={rywal:r,sila:ogr(0.62+(m-1)*0.3-liga.nr*0.02,0.6,1),czas:120,gole:[0,0],p:[],pilka:{x:50,y:75,vx:0,vy:0},ma:null,akt:null,pauza:0,koniec:false,t:0,kto:0,czekaAI:0,trzyma:0};
+ for(var d=0;d<2;d++)for(var i=0;i<5;i++)mecz.p.push({d:d,i:i,x:0,y:0,cel:null,lezy:0,wslizg:0,sx:0,sy:0,blok:0,biegnie:false,kier:1});
+ el("match").style.display="flex";el("matchEnd").style.display="none";el("quit").style.display="block";
+ el("homeName").textContent=skrot(liga.moja);el("awayName").textContent=skrot(r);
+ rozmiar();rozpocznij(0);
+ el("hint").textContent="Przesuń: podanie lub strzał. Dotknij: biegnij.";
+ var ost=performance.now(),tenMecz=mecz;
+ (function petla(t){
+  if(mecz!==tenMecz)return;
+  var dt=ogr((t-ost)/1000,0,0.04);ost=t;
+  krok(dt);rysuj();requestAnimationFrame(petla);
+ })(ost);
+}
+function miejsce(z){var b=BAZA[z.i];return z.d?{x:100-b[0],y:150-b[1]}:{x:b[0],y:b[1]};}
+function rozpocznij(druzyna){
+ mecz.p.forEach(function(z){var m=miejsce(z);z.x=m.x;z.y=z.d?Math.min(m.y,66):Math.max(m.y,84);if(!z.i)z.y=m.y;z.cel=null;z.lezy=0;z.wslizg=0;});
+ var k=mecz.p[druzyna*5+4];k.x=50;k.y=druzyna?71:79;
+ daj(k);mecz.pauza=0.8;mecz.czekaAI=1;
+}
+function daj(z){mecz.ma=z;mecz.kto=z.d;z.cel=null;mecz.trzyma=0;if(!z.d)mecz.akt=z;mecz.czekaAI=0.5;}
+function kop(z,vx,vy){z.blok=0.45;mecz.ma=null;var b=mecz.pilka;b.x=z.x;b.y=z.y;b.vx=vx;b.vy=vy;}
+function doPunktu(z,x,y,v){kop(z,0,0);var a=Math.atan2(y-z.y,x-z.x);mecz.pilka.vx=Math.cos(a)*v;mecz.pilka.vy=Math.sin(a)*v;}
+function idz(z,x,y,v,dt){
+ var dx=x-z.x,dy=y-z.y,d=Math.hypot(dx,dy);
+ if(d<1)return true;
+ var k=Math.min(d,v*dt);z.x+=dx/d*k;z.y+=dy/d*k;z.biegnie=true;if(Math.abs(dx)>1)z.kier=dx>0?1:-1;
+ return false;
+}
+function krok(dt){
+ var M=mecz,b=M.pilka;M.t+=dt;
+ if(M.koniec)return;
+ if(M.pauza>0){M.pauza-=dt;if(M.pauza<=0&&M.poGolu!==undefined){var d=M.poGolu;M.poGolu=undefined;rozpocznij(d);}return;}
+ M.czas-=dt;
+ if(M.czas<=0){koniecMeczu();return;}
+ var wolny=[null,null];
+ if(!M.ma)[0,1].forEach(function(d){
+  var naj=999;M.p.forEach(function(z){if(z.d===d&&z.i&&!z.lezy&&z.blok<=0&&dl(z,b)<naj){naj=dl(z,b);wolny[d]=z;}});
+ });
+ var goniacy=null;
+ if(M.ma&&!M.ma.d){var n=999;M.p.forEach(function(z){if(z.d&&z.i&&!z.lezy&&dl(z,M.ma)<n){n=dl(z,M.ma);goniacy=z;}});}
+ M.p.forEach(function(z){
+  z.biegnie=false;if(z.blok>0)z.blok-=dt;
+  if(z.lezy>0){z.lezy=Math.max(0,z.lezy-dt);return;}
+  var v=z.d?24*M.sila:25;
+  if(z.wslizg>0){
+   z.wslizg-=dt;z.x=ogr(z.x+z.sx*58*dt,2,98);z.y=ogr(z.y+z.sy*58*dt,2,148);
+   if(dl(z,M.ma||b)<6.5&&(!M.ma||(M.ma.d!==z.d&&M.ma.i))){if(M.ma){M.ma.lezy=0.9;}daj(z);z.wslizg=0;el("hint").textContent="💪 Odbiór!";}
+   else if(z.wslizg<=0)z.lezy=0.7;
+   return;
+  }
+  if(!z.i){ /* bramkarz */
+   if(M.ma===z)return;
+   var gy=z.d?4:146,blisko=Math.abs(b.y-gy)<40;
+   idz(z,ogr(blisko?b.x:50,36,64),gy,(z.d?19*M.sila:19),dt);return;
+  }
+  if(M.ma===z){
+   if(!z.d){if(z.cel&&idz(z,z.cel.x,z.cel.y,21,dt))z.cel=null;}
+   return;
+  }
+  if(!z.d&&M.akt===z&&z.cel){if(idz(z,z.cel.x,z.cel.y,v*1.08,dt))z.cel=null;return;}
+  if(wolny[z.d]===z&&dl(z,b)<45){idz(z,b.x+b.vx*0.15,b.y+b.vy*0.15,v,dt);return;}
+  if(goniacy===z){idz(z,M.ma.x,M.ma.y,v*0.82,dt);return;}
+  var m=miejsce(z),atak=M.kto===z.d?(z.d?16:-16):0;
+  idz(z,ogr(m.x+(b.x-50)*0.25+Math.sin(M.t*0.9+z.i*2+z.d)*5,6,94),ogr(m.y+(b.y-75)*0.5+atak,10,140),v*0.75,dt);
+ });
+ if(M.ma){
+  var z=M.ma;b.x=z.x+z.kier*2.5;b.y=z.y+(z.d?2:-2);b.vx=b.vy=0;M.trzyma+=dt;
+  if(z.d)graAI(z,dt);
+  else{
+   if(!z.i&&M.trzyma>5){var c=M.p[3+(Math.random()<0.5?0:1)];doPunktu(z,c.x,c.y,80);}
+   /* rywal wybija piłkę z nóg */
+   else if(z.i)M.p.forEach(function(r){if(M.ma===z&&r.d&&!r.lezy&&r.blok<=0&&dl(r,z)<5&&M.trzyma>0.5&&Math.random()<1.5*M.sila*dt){z.lezy=0.8;daj(r);el("hint").textContent="😵 Zabrali piłkę!";}});
+  }
+ }else{
+  b.x+=b.vx*dt;b.y+=b.vy*dt;var f=Math.exp(-0.85*dt);b.vx*=f;b.vy*=f;
+  if(b.x<2){b.x=2;b.vx=Math.abs(b.vx)*0.7;}if(b.x>98){b.x=98;b.vx=-Math.abs(b.vx)*0.7;}
+  if(b.y<0||b.y>150){
+   if(b.x>35&&b.x<65){gol(b.y<0?0:1);return;}
+   b.y=ogr(b.y,0,150);b.vy*=-0.6;
+  }
+  var szybka=Math.hypot(b.vx,b.vy)>65;
+  for(var i=0;i<10;i++){
+   var p=M.p[i];if(p.lezy||p.blok>0)continue;
+   if(dl(p,b)<(p.i?(szybka?3.2:4.6):5.2)){daj(p);break;}
+  }
+ }
+}
+function graAI(z,dt){
+ var M=mecz;M.czekaAI-=dt;
+ var obronca=999;M.p.forEach(function(r){if(!r.d&&!r.lezy&&dl(r,z)<obronca)obronca=dl(r,z);});
+ if(z.i){
+  var cx=ogr(z.x+(z.x<50?-1:1)*(obronca<14?14:0)+(50-z.x)*(z.y>90?0.6:0),8,92);
+  idz(z,cx,138,18*M.sila,dt);
+ }
+ if(M.czekaAI>0)return;
+ M.czekaAI=0.35;
+ if(z.i&&z.y>106&&Math.random()<0.55){doPunktu(z,37+Math.random()*26+(Math.random()-0.5)*16*(1.6-M.sila),150,90+25*M.sila);return;}
+ if(!z.i||obronca<12){
+  var lepsi=M.p.filter(function(k){return k.d&&k.i&&k!==z&&(k.y>z.y-10||!z.i);});
+  if(lepsi.length&&(Math.random()<0.6||!z.i)){var k=lepsi[Math.floor(Math.random()*lepsi.length)];doPunktu(z,k.x,k.y,ogr(dl(z,k)*0.9+28,40,100));}
+ }
+}
+function gol(d){
+ var M=mecz;M.gole[d]++;M.poGolu=1-d;M.pauza=2.2;M.strzelec=d;M.pilka.vx=M.pilka.vy=0;
+ el("score").textContent=M.gole[0]+":"+M.gole[1];
+ el("hint").textContent=d?"😱 Gol dla rywala":"🎉 GOOOL!";
+}
+function koniecMeczu(){
+ var M=mecz;M.koniec=true;M.czas=0;
+ var a=M.gole[0],c=M.gole[1],wsch=mojaSzkola?mojaSzkola.wschod:true;
+ if(a!==c){var pkt=a>c?30:20;if((a>c)===wsch)punktyWschod+=pkt;else punktyZachod+=pkt;}
+ var info=zakonczKolejke(a,c);
+ var tekst=(a>c?"🏆 Wygrana ":a<c?"💥 Porażka ":"🤝 Remis ")+a+":"+c+(info?" · "+info:"");
+ el("hint").textContent=tekst;feed(tekst);M.info=info;
+ el("matchEnd").style.display="block";el("quit").style.display="none";odswiez();
+}
+
+/* ---------- STEROWANIE PALCEM ---------- */
+var dotyk=null;
+function naBoisko(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left-ox)/skala,y:(e.clientY-r.top-oy)/skala,sx:e.clientX,sy:e.clientY,t:performance.now()};}
+cv.addEventListener("pointerdown",function(e){e.preventDefault();dotyk=naBoisko(e);try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+cv.addEventListener("pointercancel",function(){dotyk=null;});
+cv.addEventListener("pointerup",function(e){
+ if(!dotyk||!mecz||mecz.koniec)return;
+ var a=dotyk,c=naBoisko(e);dotyk=null;
+ if(mecz.pauza>0&&mecz.poGolu!==undefined)return;
+ var dx=c.sx-a.sx,dy=c.sy-a.sy,d=Math.hypot(dx,dy);
+ if(d<18)dotkniecie(c);else przesuniecie(dx/d,dy/d,d/Math.max(60,c.t-a.t));
+});
+function najblizszy(pkt){var n=999,w=null;mecz.p.forEach(function(z){if(!z.d&&z.i&&!z.lezy&&!z.wslizg&&dl(z,pkt)<n){n=dl(z,pkt);w=z;}});return w;}
+function dotkniecie(c){
+ var z=mecz.ma&&!mecz.ma.d&&mecz.ma.i?mecz.ma:najblizszy(c);
+ if(!z)return;
+ mecz.akt=z;z.cel={x:ogr(c.x,3,97),y:ogr(c.y,3,147)};
+}
+function przesuniecie(ux,uy,tempo){
+ var M=mecz,z=M.ma;
+ if(!z||z.d){ /* obrona: wślizg */
+  var w=najblizszy(M.pilka);if(!w)return;
+  M.akt=w;w.wslizg=0.35;w.sx=ux;w.sy=uy;w.cel=null;return;
+ }
+ M.pauza=0;
+ var wBramke=uy<-0.2&&z.i?z.x+ux/-uy*z.y:null;
+ if(wBramke!==null&&wBramke>27&&wBramke<73){doPunktu(z,wBramke,0,ogr(75+tempo*40,85,135));el("hint").textContent="🚀 Strzał!";return;}
+ var naj=0.82,kol=null;
+ M.p.forEach(function(k){if(k.d||k===z)return;var d=dl(z,k),cos=((k.x-z.x)*ux+(k.y-z.y)*uy)/(d||1);if(cos>naj){naj=cos;kol=k;}});
+ if(kol){doPunktu(z,kol.x,kol.y,ogr(dl(z,kol)*0.9+32,45,115));kol.cel=null;M.akt=kol;el("hint").textContent="👟 Podanie";}
+ else{kop(z,ux*85,uy*85);el("hint").textContent="";}
+}
+
+/* ---------- RYSOWANIE ---------- */
+function rozmiar(){
+ var w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;
+ cv.width=w*r;cv.height=h*r;skala=Math.min(w/104,h/180);ox=(w-100*skala)/2;oy=(h-180*skala)/2+20*skala;
+}
+window.addEventListener("resize",function(){if(mecz)rozmiar();});
+function kolo(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function prost(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h);}
+function linia(p,f,w){g.strokeStyle=f;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(p[0],p[1]);for(var i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke();}
+var SKORA=["#f1c9a5","#f6d3b3","#d9a066","#f1c9a5","#e8b48a"];
+function zawodnik(z){
+ var M=mecz,radosc=M.poGolu!==undefined&&z.d===M.strzelec,smutek=M.poGolu!==undefined&&z.d!==M.strzelec;
+ var faza=M.t*14+z.i*2,krokN=z.biegnie?Math.sin(faza)*1.6:0;
+ var skok=radosc?Math.abs(Math.sin(M.t*9+z.i))*3:z.biegnie?Math.abs(Math.sin(faza))*0.7:0;
+ var koszulka=z.i?(z.d?"#e53950":"#1e88e5"):(z.d?"#8e24aa":"#fbc02d"),skora=SKORA[(z.i+z.d*2)%5];
+ g.save();g.translate(z.x,z.y);
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(0,0.6,4,1.4,0,0,7);g.fill();
+ if(M.ma===z){g.strokeStyle="#ffeb3b";g.lineWidth=0.9;g.beginPath();g.ellipse(0,0.4,5.4,2.4,0,0,7);g.stroke();}
+ else if(M.akt===z){g.strokeStyle="#fff";g.lineWidth=0.5;g.beginPath();g.ellipse(0,0.4,5,2.1,0,0,7);g.stroke();}
+ g.translate(0,-skok);
+ if(z.lezy>0||z.wslizg>0){g.translate(0,-2);g.rotate(z.kier*1.3);}
+ linia([-1.4,-4,-1.6-krokN,0],skora,1.5);linia([1.4,-4,1.6+krokN,0],skora,1.5);
+ kolo(-1.8-krokN,0,1.1,"#222");kolo(1.8+krokN,0,1.1,"#222");
+ prost(-2.6,-5,5.2,1.8,"#1f2937");prost(-3,-9,6,4.4,koszulka);
+ if(radosc){linia([-3,-8,-6,-12],koszulka,1.5);linia([3,-8,6,-12],koszulka,1.5);}
+ else if(smutek){linia([-3,-8,-5,-13],koszulka,1.5);linia([3,-8,5,-13],koszulka,1.5);}
+ else{linia([-3,-8,-4.6,-5.5+krokN],koszulka,1.5);linia([3,-8,4.6,-5.5-krokN],koszulka,1.5);}
+ if(!z.i){kolo(-5,-5,2,"#43a047");kolo(5,-5,2,"#43a047");}
+ var hx=z.biegnie?Math.sin(faza/2)*0.6:0,hy=-13.2;
+ kolo(hx,hy,4.8,skora);
+ var typ=(z.i+z.d*3)%5;
+ if(typ===0){g.fillStyle="#43a047";g.beginPath();g.arc(hx,hy-1,4.9,3.14,6.28);g.fill();}
+ if(typ===1){kolo(hx-2.6,hy-4,2,"#5d4037");kolo(hx,hy-5,2.2,"#5d4037");kolo(hx+2.6,hy-4,2,"#5d4037");}
+ if(typ===2){prost(hx-4.6,hy-3,9.2,1.4,"#e53935");linia([hx-2,hy-4.6,hx,hy-7,hx+2,hy-4.6],"#222",1);}
+ if(typ===3){g.fillStyle="#e8862b";g.beginPath();g.moveTo(hx-4.6,hy-1.5);g.lineTo(hx-4,hy-7);g.lineTo(hx-1,hy-4.6);g.lineTo(hx+1,hy-8.4);g.lineTo(hx+2.4,hy-4.6);g.lineTo(hx+5,hy-6);g.lineTo(hx+4.6,hy-1.5);g.quadraticCurveTo(hx,hy-5,hx-4.6,hy-1.5);g.fill();}
+ var oko=hy-0.6;
+ if(z.lezy>0){linia([hx-2.6,oko-0.8,hx-1,oko+0.8],"#111",0.6);linia([hx-2.6,oko+0.8,hx-1,oko-0.8],"#111",0.6);linia([hx+1,oko-0.8,hx+2.6,oko+0.8],"#111",0.6);linia([hx+1,oko+0.8,hx+2.6,oko-0.8],"#111",0.6);}
+ else{
+  if(typ===4){kolo(hx-1.8,oko,1.7,"#222");kolo(hx+1.8,oko,1.7,"#222");}
+  kolo(hx-1.8,oko,1.25,"#fff");kolo(hx+1.8,oko,1.25,"#fff");
+  var bx=ogr((M.pilka.x-z.x)/30,-0.5,0.5);
+  kolo(hx-1.8+bx,oko,0.65,"#111");kolo(hx+1.8+bx,oko,0.65,"#111");
+ }
+ if(radosc){kolo(hx,hy+2.4,1.6,"#7a1f1f");prost(hx-1,hy+1,2,0.8,"#fff");}
+ else if(smutek)linia([hx-1.6,hy+3,hx,hy+2,hx+1.6,hy+3],"#7a1f1f",0.6);
+ else if(typ===2)linia([hx-2.6,hy+2.8,hx,hy+1.6,hx+2.6,hy+2.8],"#222",0.9);
+ else linia([hx-1.4,hy+2,hx,hy+2.8,hx+1.4,hy+2],"#7a1f1f",0.6);
+ g.restore();
+ if(z.lezy>0)for(var k=0;k<3;k++){var a=M.t*6+k*2.1;kolo(z.x+Math.cos(a)*5,z.y-13+Math.sin(a)*1.8,0.8,"#ffeb3b");}
+}
+function bramka(y,w){
+ prost(35,w<0?y-8:y,30,8,"rgba(255,255,255,.18)");
+ for(var x=38;x<65;x+=4)linia([x,y,x,y+w*8],"rgba(255,255,255,.4)",0.25);
+ linia([35,y,35,y+w*8,65,y+w*8,65,y],"#fff",1);
+}
+function rysuj(){
+ var M=mecz,r=window.devicePixelRatio||1;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+ g.setTransform(r*skala,0,0,r*skala,r*ox,r*oy);
+ for(var i=0;i<10;i++)prost(0,i*15,100,15,i%2?"#3f9b43":"#47a84b");
+ var bl="rgba(255,255,255,.75)";
+ linia([0,0,100,0,100,150,0,150,0,0],bl,0.6);linia([0,75,100,75],bl,0.6);
+ g.beginPath();g.arc(50,75,14,0,7);g.stroke();
+ linia([22,0,22,24,78,24,78,0],bl,0.6);linia([22,150,22,126,78,126,78,150],bl,0.6);
+ bramka(0,-1);bramka(150,1);
+ M.p.slice().sort(function(a,b){return a.y-b.y;}).forEach(zawodnik);
+ var b=M.pilka;kolo(b.x,b.y,2.2,"#fff");kolo(b.x,b.y,0.9,"#222");
+ if(M.poGolu!==undefined){g.font="bold 16px Arial";g.textAlign="center";g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1.2;var t=M.strzelec?"GOL RYWALA":"GOOOL!";g.strokeText(t,50,65);g.fillText(t,50,65);}
+ var s=Math.max(0,Math.ceil(M.czas));
+ el("clock").textContent="⏱ "+Math.floor(s/60)+":"+("0"+s%60).slice(-2);
+}
+function zamknijMecz(){mecz=null;el("match").style.display="none";el("score").textContent="0:0";}
+
+el("btn-attack").addEventListener("click",function(){
+ if(!liga){wyborSzkoly();return;}
+ if(czyPrzerwa())startMeczu();
+});
+el("matchEnd").addEventListener("click",function(){var i=mecz.info;zamknijMecz();pokazTabele(i);});
+el("quit").addEventListener("click",zamknijMecz);
+el("btn-table").addEventListener("click",function(){pokazTabele();});
+el("prevL").addEventListener("click",function(){if(ogladana>0){ogladana--;rysujTabele();}});
+el("nextL").addEventListener("click",function(){if(ogladana<liga.ligi.length-1){ogladana++;rysujTabele();}});
+el("tableClose").addEventListener("click",function(){el("table").style.display="none";odswiez();});
 el("btn-home").addEventListener("click",function(){
  if(!mojaSzkola){wyborSzkoly();return;}
- map.setView([mojaSzkola.lat,mojaSzkola.lon],15);
- wybranaSzkola=mojaSzkola;
- mojaSzkola.marker.openPopup();
- pobierzUczniow(mojaSzkola);
- odswiez();
+ map.setView([mojaSzkola.lat,mojaSzkola.lon],15);mojaSzkola.marker.openPopup();pobierzUczniow(mojaSzkola);
 });
 el("btn-change").addEventListener("click",wyborSzkoly);
 el("pickSearch").addEventListener("input",listaSzkol);
@@ -340,237 +602,7 @@ el("btn-gps").addEventListener("click",function(){
   L.circleMarker([pos.coords.latitude,pos.coords.longitude],{radius:10,color:"#ffd700",fillColor:"#ffd700",fillOpacity:.8}).addTo(map).bindPopup("📍 Tu jesteś!").openPopup();
  },function(){feed("⚠️ Nie zezwolono na GPS.");});
 });
-var KARTY=[
-{nazwa:"Smok",ikona:"🐉",hp:420,dmg:42,koszt:5,szybkosc:.5,zasieg:14,obszar:12},
-{nazwa:"Czarodziej",ikona:"🧙",hp:180,dmg:38,koszt:4,szybkosc:.5,zasieg:17,obszar:10},
-{nazwa:"Ninja",ikona:"🥷",hp:200,dmg:55,koszt:3,szybkosc:1.15,zasieg:4,obszar:0},
-{nazwa:"Robot",ikona:"🤖",hp:520,dmg:30,koszt:4,szybkosc:.38,zasieg:15,obszar:0},
-{nazwa:"Dinozaur",ikona:"🦖",hp:950,dmg:60,koszt:6,szybkosc:.34,zasieg:5,obszar:0},
-{nazwa:"Pirat",ikona:"🏴‍☠️",hp:170,dmg:28,koszt:2,szybkosc:.85,zasieg:4,obszar:0},
-{nazwa:"Wiking",ikona:"🪓",hp:380,dmg:48,koszt:4,szybkosc:.55,zasieg:4,obszar:0},
-{nazwa:"Kosmita",ikona:"👽",hp:240,dmg:24,koszt:3,szybkosc:.6,zasieg:15,obszar:0,spowalnia:true}
-];
-var bitwa=null;
-/* postacie: nogi, ręce i skrzydła to osobne części, które rusza CSS */
-function czesc(kl,ox,oy,svg){return '<g class="'+kl+'" style="transform-origin:'+ox+'px '+oy+'px">'+svg+'</g>';}
-function pr(x,y,w,h,f,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" fill="'+f+'"/>';}
-function ko(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';}
-function wi(p,f){return '<polygon points="'+p+'" fill="'+f+'"/>';}
-function oczy(y,d,f){return ko(32-d,y,1.8,f||"#111")+ko(32+d,y,1.8,f||"#111");}
-function figura(i,wrog){
- var t=wrog?"#ff2a6d":"#00b8e6";
- function nogi(c,but){return czesc("nl",27,44,pr(23,43,8,16,c,3)+pr(21,56,11,6,but,3))+czesc("nr",37,44,pr(33,43,8,16,c,3)+pr(32,56,11,6,but,3));}
- function reka(c,dlon,bron){return czesc("reka",45,30,pr(42,28,7,17,c,3)+ko(45.5,46,3.8,dlon)+(bron||""))+pr(15,28,7,17,c,3)+ko(18.5,46,3.8,dlon);}
- var s="";
- if(i===0){ /* smok */
-  s=czesc("skrz",24,30,wi("24,32 1,10 5,30 12,28 14,40","#1f7a3a"))+czesc("skrz2",40,30,wi("40,32 63,10 59,30 52,28 50,40","#1f7a3a"))+
-   wi("24,46 4,60 26,54","#2fa04f")+nogi("#2fa04f","#14532d")+'<ellipse cx="32" cy="38" rx="13" ry="14" fill="#35b35a"/><ellipse cx="32" cy="42" rx="7" ry="9" fill="#f2df8c"/>'+
-   ko(32,19,12,"#35b35a")+wi("23,11 20,1 29,9","#f2df8c")+wi("41,11 44,1 35,9","#f2df8c")+oczy(17,5)+ko(29,25,1.3,"#14532d")+ko(35,25,1.3,"#14532d")+pr(22,31,20,4,t,2);
- }else if(i===1){ /* czarodziej */
-  s=nogi("#3b2a6b","#22183f")+wi("19,50 24,27 40,27 45,50","#5b3fb0")+reka("#5b3fb0","#f0c29b",pr(48,14,3,40,"#7a4a1d",1)+ko(49.5,12,5,t))+
-   ko(32,19,9,"#f0c29b")+wi("24,23 32,40 40,23","#eee")+wi("19,15 34,-2 45,15","#5b3fb0")+pr(17,13,30,4,t,2)+oczy(19,3.5);
- }else if(i===2){ /* ninja */
-  s=nogi("#1c2333","#0b0f18")+pr(21,27,22,19,"#252e44",6)+reka("#252e44","#f0c29b",wi("46,44 62,30 49,48","#d7dde6"))+
-   ko(32,17,11,"#1c2333")+pr(24,14,16,6,"#f0c29b",3)+oczy(17,3.5)+pr(22,9,20,4,t,2)+pr(21,39,22,4,t,1);
- }else if(i===3){ /* robot */
-  s=nogi("#7b8794","#4b5563")+pr(19,26,26,20,"#aab4c0",4)+ko(32,36,5,t)+reka("#8d98a6","#4b5563",pr(45,42,14,6,"#4b5563",2))+
-   pr(21,6,22,18,"#c2cbd6",5)+pr(25,11,14,6,"#111827",3)+oczy(14,3.5,t)+pr(31,0,2,7,"#4b5563")+ko(32,1,2.5,t);
- }else if(i===4){ /* dinozaur */
-  s=wi("22,44 0,38 22,56","#6fbf3a")+nogi("#5aa52c","#2f5d17")+'<ellipse cx="31" cy="38" rx="15" ry="13" fill="#6fbf3a"/>'+
-   pr(26,5,32,18,"#6fbf3a",8)+pr(30,23,26,7,"#5aa52c",3)+wi("34,23 37,28 40,23 43,28 46,23 49,28 52,23","#fff")+ko(38,12,3,"#fff")+ko(39,12,1.6,"#111")+pr(28,20,10,14,"#6fbf3a")+
-   czesc("reka",42,36,pr(40,34,12,5,"#5aa52c",2))+wi("20,28 23,18 27,27","#f59e0b")+wi("14,36 16,27 21,33","#f59e0b")+pr(26,31,14,4,t,2);
- }else if(i===5){ /* pirat */
-  s=nogi("#4a3426","#1f140d")+pr(21,27,22,19,"#f3f4f6",5)+pr(21,31,22,3,t)+pr(21,38,22,3,t)+reka("#f3f4f6","#f0c29b",'<path d="M46 45Q62 40 60 22Q56 36 45 40z" fill="#d7dde6"/>')+
-   ko(32,18,10,"#f0c29b")+wi("19,14 32,1 45,14","#111827")+pr(18,11,28,4,"#111827",2)+ko(32,8,2.5,"#fff")+pr(34,16,6,5,"#111",2)+ko(28,18,1.8,"#111")+pr(27,24,10,3,"#7a4a1d",1);
- }else if(i===6){ /* wiking */
-  s=nogi("#5b4636","#2d2018")+pr(19,26,26,21,"#8a5a32",6)+pr(19,40,26,5,t)+reka("#8a5a32","#f0c29b",pr(47,18,3,32,"#6b4423",1)+wi("50,18 62,12 62,32 50,28","#cbd5e1"))+
-   ko(32,19,9,"#f0c29b")+wi("23,20 32,42 41,20","#e8852b")+'<path d="M21 17Q21 4 32 4Q43 4 43 17z" fill="#9aa5b1"/>'+wi("22,13 11,1 25,8","#fff3cf")+wi("42,13 53,1 39,8","#fff3cf")+oczy(19,3.5);
- }else{ /* kosmita */
-  s=nogi("#334155","#111827")+pr(23,30,18,16,"#64748b",7)+ko(32,37,3.5,t)+reka("#64748b","#8ee26b",pr(44,43,14,7,t,3))+
-   '<ellipse cx="32" cy="18" rx="15" ry="14" fill="#8ee26b"/><ellipse cx="26" cy="19" rx="4" ry="6" fill="#111"/><ellipse cx="38" cy="19" rx="4" ry="6" fill="#111"/>'+pr(29,27,6,1.5,"#2f6b1d");
- }
- return '<svg class="fig f'+i+'" viewBox="0 -4 64 68">'+czesc("tul",32,60,s)+'</svg>';
-}
-el("btn-attack").addEventListener("click",function(){
- if(!mojaSzkola){wyborSzkoly();return;}
- if(!wybranaSzkola||wybranaSzkola.dom)return;
- if(silaSzkoly(wybranaSzkola.nazwa)<=0){otworzMisje(wybranaSzkola);return;}
- if(energia<5||!czyPrzerwa())return;
- energia-=5;mojeAtaki++;odswiez();
- startBitwy(wybranaSzkola);
-});
-function losowaReka(){
- var idx=[0,1,2,3,4,5,6,7].sort(function(){return Math.random()-.5;});
- return idx.slice(0,4);
-}
-function rysujKarty(){
- var box=el("cards");box.innerHTML="";
- bitwa.reka.forEach(function(kartaIdx,miejsce){
-  var k=KARTY[kartaIdx];
-  var b=document.createElement("button");
-  b.className="card";
-  b.innerHTML='<span class="ci">'+figura(kartaIdx,false)+"</span>"+k.nazwa+"<br>🧪"+k.koszt;
-  b.disabled=!bitwa||bitwa.koniec;
-  if(bitwa&&bitwa.eliksir<k.koszt)b.classList.add("low");
-  b.addEventListener("click",function(){
-   if(!bitwa||bitwa.koniec)return;
-   if(bitwa.eliksir<k.koszt){el("battleMsg").textContent="Za mało 🧪 na: "+k.nazwa+" ("+Math.floor(bitwa.eliksir)+"/"+k.koszt+")";return;}
-   bitwa.eliksir-=k.koszt;
-   wystaw(kartaIdx,false);
-   el("battleMsg").textContent=k.ikona+" "+k.nazwa+" wchodzi do walki!";
-   var nowa;
-   do{nowa=Math.floor(Math.random()*KARTY.length);}while(bitwa.reka.indexOf(nowa)>=0);
-   bitwa.reka[miejsce]=nowa;
-   rysujKarty();
-   rysujBitwe();
-  });
-  box.appendChild(b);
- });
-}
-function startBitwy(szkola){
- bitwa={szkola:szkola,czas:60,eliksir:5,eliksirWroga:5,mojaWieza:1000,wrogaWieza:1000,jednostki:[],koniec:false,timer:null,reka:losowaReka()};
- el("battle").style.display="flex";
- el("battleTitle").textContent="⚔️ "+skrot(MOJA_SZKOLA)+" kontra "+skrot(szkola.nazwa);
- var ile=uczniowieZnani(MOJA_SZKOLA);
- el("myName").textContent="👑 "+skrot(MOJA_SZKOLA)+(ile?" · "+ile+" uczniów":"");
- el("enemyName").textContent=szkola.nazwa.slice(0,26);
- el("battleMsg").textContent="Wystawiaj postacie! Osłab szkołę, nie zdobywaj jej.";
- el("closeBattle").style.display="none";
- document.querySelectorAll(".unit").forEach(function(u){u.remove();});
- rysujKarty();
- rysujBitwe();
- bitwa.timer=setInterval(krokBitwy,100);
-}
-function wystaw(kartaIdx,wrog){
- var k=KARTY[kartaIdx];
- var div=document.createElement("div");
- div.className="unit"+(wrog?" enemy":"")+(kartaIdx===4||kartaIdx===0?" f4big":"");
- div.innerHTML='<span class="uhp"><span class="uhpf"></span></span>'+figura(kartaIdx,wrog);
- el("arena").appendChild(div);
- bitwa.jednostki.push({el:div,wrog:wrog,hp:k.hp,maxHp:k.hp,dmg:k.dmg,szybkosc:k.szybkosc,zasieg:k.zasieg,obszar:k.obszar,spowalnia:k.spowalnia,x:35+Math.random()*30,y:wrog?16:84,atakTimer:0,spowolnienie:0});
-}
-function krokBitwy(){
- if(!bitwa||bitwa.koniec)return;
- bitwa.czas-=0.1;
- bitwa.eliksir=Math.min(10,bitwa.eliksir+0.04);
- bitwa.eliksirWroga=Math.min(10,bitwa.eliksirWroga+0.036);
- if(bitwa.eliksirWroga>=2&&Math.random()<0.06){
-  var idx=Math.floor(Math.random()*KARTY.length);
-  if(bitwa.eliksirWroga>=KARTY[idx].koszt){bitwa.eliksirWroga-=KARTY[idx].koszt;wystaw(idx,true);}
- }
- bitwa.jednostki.forEach(function(u){
-  if(u.hp<=0)return;
-  if(u.spowolnienie>0)u.spowolnienie-=0.1;
-  var szyb=u.szybkosc*(u.spowolnienie>0?0.45:1),ox=u.x,oy=u.y,przed=u.atakTimer;
-  var cel=null,najblizsza=999;
-  bitwa.jednostki.forEach(function(v){
-   if(v.hp<=0||v.wrog===u.wrog)return;
-   var d=Math.hypot(v.x-u.x,v.y-u.y);
-   if(d<najblizsza){najblizsza=d;cel=v;}
-  });
-  u.atakTimer-=0.1;
-  if(cel&&najblizsza<=u.zasieg+3){
-   if(u.atakTimer<=0){
-    if(u.obszar>0){
-     bitwa.jednostki.forEach(function(v){
-      if(v.hp>0&&v.wrog!==u.wrog&&Math.hypot(v.x-cel.x,v.y-cel.y)<=u.obszar)v.hp-=u.dmg;
-     });
-    }else cel.hp-=u.dmg;
-    if(u.spowalnia)cel.spowolnienie=2;
-    u.atakTimer=1;
-   }
-  }else if(cel&&najblizsza<28){
-   u.x+=(cel.x-u.x)/najblizsza*szyb;
-   u.y+=(cel.y-u.y)/najblizsza*szyb;
-  }else{
-   var celY=u.wrog?86:14;
-   if(Math.abs(u.y-celY)<=u.zasieg){
-    if(u.atakTimer<=0){
-     if(u.wrog)bitwa.mojaWieza-=u.dmg;else bitwa.wrogaWieza-=u.dmg;
-     u.atakTimer=1;
-    }
-   }else{
-    u.y+=(u.wrog?1:-1)*szyb;
-    u.x+=(50-u.x)*0.01;
-   }
-  }
-  u.el.classList.toggle("walk",u.x!==ox||u.y!==oy);
-  if(u.atakTimer===1&&przed<1){u.el.classList.remove("hit");void u.el.offsetWidth;u.el.classList.add("hit");}
- });
- bitwa.jednostki=bitwa.jednostki.filter(function(u){
-  if(u.hp<=0){u.el.remove();return false;}
-  return true;
- });
- rysujBitwe();
- if(bitwa.wrogaWieza<=0||bitwa.mojaWieza<=0||bitwa.czas<=0)koniecBitwy();
-}
-function rysujBitwe(){
- if(!bitwa)return;
- el("battleTime").textContent=Math.max(0,Math.ceil(bitwa.czas));
- el("myHpFill").style.width=Math.max(0,bitwa.mojaWieza/10)+"%";
- el("enemyHpFill").style.width=Math.max(0,bitwa.wrogaWieza/10)+"%";
- el("elixirFill").style.width=(bitwa.eliksir*10)+"%";
- el("elixirText").textContent="🧪 "+Math.floor(bitwa.eliksir)+"/10";
- var przyciski=el("cards").children;
- bitwa.reka.forEach(function(idx,m){
-  if(przyciski[m]){przyciski[m].disabled=bitwa.koniec;przyciski[m].classList.toggle("low",bitwa.eliksir<KARTY[idx].koszt);}
- });
- bitwa.jednostki.forEach(function(u){
-  u.el.style.left=u.x+"%";u.el.style.top=u.y+"%";
-  u.el.querySelector(".uhpf").style.width=Math.max(0,u.hp*100/u.maxHp)+"%";
- });
-}
-function koniecBitwy(){
- bitwa.koniec=true;
- clearInterval(bitwa.timer);
- var zadane=Math.max(0,1000-Math.max(0,bitwa.wrogaWieza));
- var oslabienie=Math.round(zadane*1.5);
- var nazwa=bitwa.szkola.nazwa;
- sily[nazwa]=Math.max(0,silaSzkoly(nazwa)-oslabienie);
- var wygrana=bitwa.wrogaWieza<bitwa.mojaWieza;
- var mojWschod=mojaSzkola&&mojaSzkola.wschod;
- if(wygrana){klejnoty+=2;if(mojWschod)punktyWschod+=30;else punktyZachod+=30;}
- else{if(mojWschod)punktyZachod+=20;else punktyWschod+=20;}
- var tekst=sily[nazwa]<=0
-  ?"🏚️ "+nazwa+" wyzerowana! Trzeba misji odbudowy."
-  :(wygrana?"🏆 Wygrana! ":"💥 Porażka. ")+"Osłabiłeś szkołę o "+oslabienie+" siły. Zostało jej "+sily[nazwa]+" / "+SILA_START;
- el("battleMsg").textContent=tekst;
- feed(tekst);
- el("closeBattle").style.display="block";
- rysujBitwe();odswiez();
-}
-el("closeBattle").addEventListener("click",function(){
- el("battle").style.display="none";
- if(bitwa&&silaSzkoly(bitwa.szkola.nazwa)<=0)otworzMisje(bitwa.szkola);
- bitwa=null;
-});
-var misja=null;
-function otworzMisje(szkola){
- misja={szkola:szkola,postep:0};
- el("mission").style.display="flex";
- el("missionText").textContent=szkola.nazwa+" ma 0 siły. Misja: odbuduj szkołę, klikając młotek 20 razy. Nagroda: szkoła wraca z 3000 siły, a Ty dostajesz +10💎.";
- el("missionBtn").textContent="🔨 Odbuduj: 0/20";
-}
-el("missionBtn").addEventListener("click",function(){
- if(!misja)return;
- misja.postep++;
- el("missionBtn").textContent="🔨 Odbuduj: "+misja.postep+"/20";
- if(misja.postep>=20){
-  sily[misja.szkola.nazwa]=3000;klejnoty+=10;
-  feed("🏗️ "+misja.szkola.nazwa+" odbudowana do 3000 siły! +10💎");
-  el("mission").style.display="none";misja=null;odswiez();
- }
-});
-el("missionClose").addEventListener("click",function(){el("mission").style.display="none";});
-setInterval(function(){
- if(energia<50)energia++;
- if(Math.random()<0.5)punktyZachod+=2;else punktyWschod+=2;
- odswiez();
-},15000);
-setInterval(aktualizujZegar,1000);
-zaladujSzkoly();
-aktualizujZegar();
-odswiez();
+odswiez();aktualizujZegar();setInterval(aktualizujZegar,15000);zaladujSzkoly();
 </script>
 </body>
 </html>
