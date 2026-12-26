@@ -88,7 +88,7 @@ body{background:#070b14;color:#fff;height:100dvh;overflow:hidden}
 <div id="flash"></div>
 <div id="battleUI">
 <div class="panel" id="topPanel">
-<div id="arenaName">🏟️ Arena:<br>SP 342</div>
+<div id="arenaName">🏟️ Arena:<br><span id="mySchool">Moja szkoła</span></div>
 <div class="hpWrap">
 <div class="hpLabel"><span id="playerLabel">Ty</span><span id="playerHpText">100/100</span></div>
 <div class="hpBar"><div class="hpFill" id="playerHpFill"></div></div>
@@ -138,6 +138,8 @@ var tarczaDo=0,miksturaUzyta=false,walkaTrwa=false,botTimer=null,ruchTimer=null;
 var wrogX=0,wrogY=0,wrogSkala=1,wrogCelX=120,wrogPredkosc=2.2,odskokDo=0;
 var kameraX=0,kameraY=0,ostatniDotyk=null;
 function el(id){return document.getElementById(id);}
+var mojaNazwa="";try{mojaNazwa=localStorage.getItem("wojnaMoja")||"";}catch(e){}
+if(mojaNazwa){var nr=mojaNazwa.match(/\d{1,3}/);el("mySchool").textContent=nr?"SP "+nr[0]:mojaNazwa.slice(0,18);}
 function pokaz(id){
  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});
  el(id).classList.add("active");
@@ -172,7 +174,7 @@ function wylaczKamere(){
  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
 }
 el("startBtn").addEventListener("click",async function(){
- var nick=el("nick").value.trim()||"Bohater SP 342";
+ var nick=el("nick").value.trim()||"Bohater";
  try{localStorage.setItem("wojnaNick",nick);}catch(e){}
  graczHp=100;wrogHp=100;tarczaDo=0;miksturaUzyta=false;walkaTrwa=true;
  kameraX=0;kameraY=0;wrogX=0;wrogY=0;wrogSkala=1;wrogCelX=120;

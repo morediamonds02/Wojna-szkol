@@ -65,17 +65,40 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 #mission h2{color:#ffd700}
 #missionBtn{background:#2e7d32;color:#fff;font-size:20px;padding:18px 28px;border-radius:16px}
 #missionClose{background:#37474f;color:#fff;padding:12px 22px}
+.fig{display:block;width:100%;height:100%;overflow:visible}
+.unit .fig{width:52px;height:56px}
+.unit.f4big .fig{width:66px;height:70px}
+.unit.walk .nl{animation:krok .42s ease-in-out infinite alternate}
+.unit.walk .nr{animation:krok .42s ease-in-out infinite alternate-reverse}
+.unit.walk .tul{animation:bujanie .42s ease-in-out infinite alternate}
+.unit.hit .reka{animation:cios .35s ease-out}
+.fig .skrz,.fig .skrz2{animation:skrzydlo .35s ease-in-out infinite alternate}
+.fig .skrz2{animation-name:skrzydlo2}
+@keyframes krok{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
+@keyframes bujanie{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes cios{40%{transform:rotate(-105deg)}}
+@keyframes skrzydlo{to{transform:rotate(-30deg)}}
+@keyframes skrzydlo2{to{transform:rotate(30deg)}}
+.card .ci{height:44px}
+.card.low{opacity:.45}
+#btn-change{padding:4px 8px;font-size:12px;background:#131c31;color:#ffd700;border:1px solid #ffd70088}
+#picker{position:absolute;inset:0;z-index:2200;background:rgba(7,11,20,.97);display:none;flex-direction:column;padding:18px;gap:10px}
+#picker h2{color:#ffd700;text-align:center;font-size:20px}
+#pickSearch{padding:13px;border-radius:12px;border:2px solid #00f3ff;background:#0f172a;color:#fff;font-size:17px}
+#pickList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:center}
+#pickList button{flex:none;background:#131c31;color:#fff;border:1px solid #334155;text-align:left;padding:13px 10px}
+#pickClose{background:#37474f;color:#fff}
 </style>
 </head>
 <body>
 <div id="hud-top">
 <div class="title-bar">
 <div class="game-title">🏰 WOJNA SZKÓŁ: WARSZAWA</div>
-<div class="resources"><span>⚡ <b id="energy">50</b>/50</span><span>💎 <b id="gems">20</b></span></div>
+<div class="resources"><span>⚡ <b id="energy">50</b>/50</span><span>💎 <b id="gems">20</b></span><button id="btn-change">✏️ Szkoła</button></div>
 </div>
 <div class="tug-labels">
-<span class="team-left">PRAWY BRZEG (SP 342) <b id="score-east">54%</b></span>
-<span class="team-right"><b id="score-west">46%</b> LEWY BRZEG</span>
+<span class="team-left"><span id="label-east">PRAWY BRZEG</span> <b id="score-east">54%</b></span>
+<span class="team-right"><b id="score-west">46%</b> <span id="label-west">LEWY BRZEG</span></span>
 </div>
 <div class="tug-bar"><div class="tug-fill" id="tug-fill"></div></div>
 <div id="break-banner">Ładowanie zegara szkolnego...</div>
@@ -84,7 +107,7 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 <div id="hud-bottom">
 <div class="controls">
 <button id="btn-gps">📍 GPS</button>
-<button id="btn-home">👑 Moja SP 342</button>
+<button id="btn-home">👑 Wybierz szkołę</button>
 <button id="btn-attack" disabled>👆 Kliknij szkołę</button>
 <button id="btn-test">🛠 Test: ON</button>
 </div>
@@ -95,7 +118,7 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 <div id="arena">
 <div id="river"></div>
 <div class="tower" id="towerEnemy">🏰<div class="towerName" id="enemyName">Wróg</div><div class="hpbar"><div class="hpfill" id="enemyHpFill"></div></div></div>
-<div class="tower" id="towerMine">🏰<div class="hpbar"><div class="hpfill" id="myHpFill"></div></div><div class="towerName">👑 SP 342 · 930 uczniów</div></div>
+<div class="tower" id="towerMine">🏰<div class="hpbar"><div class="hpfill" id="myHpFill"></div></div><div class="towerName" id="myName">👑</div></div>
 </div>
 <div id="battleBottom">
 <div id="battleMsg">Wystawiaj postacie!</div>
@@ -104,6 +127,12 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 <button id="closeBattle">🏆 Wróć na mapę</button>
 </div>
 </div>
+<div id="picker">
+<h2>🏫 Wybierz swoją szkołę</h2>
+<input id="pickSearch" placeholder="Wpisz numer lub nazwę" autocomplete="off">
+<div id="pickList"></div>
+<button id="pickClose">Później</button>
+</div>
 <div id="mission">
 <h2>🏚️ Szkoła wyzerowana!</h2>
 <p id="missionText"></p>
@@ -111,7 +140,8 @@ button{border:0;border-radius:8px;font-weight:bold;cursor:pointer;padding:13px 6
 <button id="missionClose">Później</button>
 </div>
 <script>
-var MOJA_SZKOLA="342";
+var MOJA_SZKOLA="",szkoly=[];
+try{MOJA_SZKOLA=localStorage.getItem("wojnaMoja")||"";}catch(e){}
 var SILA_START=10000;
 var ZNANI_UCZNIOWIE={"342":930};
 var ZAPASOWE=[
@@ -152,6 +182,8 @@ function el(id){return document.getElementById(id);}
 function feed(t){el("live-feed").textContent=t;}
 function silaSzkoly(nazwa){return sily[nazwa]===undefined?SILA_START:sily[nazwa];}
 function numerSzkoly(nazwa){var m=nazwa.match(/(\d{1,3})/);return m?m[1]:"";}
+function skrot(nazwa){if(!nazwa)return "Moja szkoła";var n=numerSzkoly(nazwa);return n?"SP "+n:nazwa.slice(0,18);}
+function uczniowieZnani(nazwa){return ZNANI_UCZNIOWIE[numerSzkoly(nazwa)]||uczCache[nazwa]||0;}
 function uczniowieOk(nazwa){
  var h=0;for(var i=0;i<nazwa.length;i++)h=(h*31+nazwa.charCodeAt(i))%100000;
  return 300+h%900;
@@ -181,16 +213,19 @@ async function pobierzUczniow(szkola){
   szkola.marker.setPopupContent(popupHtml(szkola,"ok. "+uczniowieOk(szkola.nazwa)+" (przybliżona)"));
  }
 }
-function dodajSzkole(nazwa,lat,lon){
+function ikonaSzkoly(sz){
  var klasa="zone-west";
- if(lon>21.015&&lat>52.22)klasa="zone-east";
- else if(lat<=52.22)klasa="zone-south";
- var dom=nazwa.indexOf(MOJA_SZKOLA)>=0;
- if(dom)klasa+=" zone-home";
- if(silaSzkoly(nazwa)<=0)klasa+=" zone-dead";
- var ikona=L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:dom?[22,22]:[12,12],iconAnchor:dom?[11,11]:[6,6]});
- var marker=L.marker([lat,lon],{icon:ikona}).addTo(map);
- var szkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom,marker:marker};
+ if(sz.wschod&&sz.lat>52.22)klasa="zone-east";
+ else if(sz.lat<=52.22)klasa="zone-south";
+ if(sz.dom)klasa+=" zone-home";
+ if(silaSzkoly(sz.nazwa)<=0)klasa+=" zone-dead";
+ return L.divIcon({className:"",html:'<div class="school-marker '+klasa+'"></div>',iconSize:sz.dom?[22,22]:[12,12],iconAnchor:sz.dom?[11,11]:[6,6]});
+}
+function dodajSzkole(nazwa,lat,lon){
+ var dom=nazwa===MOJA_SZKOLA;
+ var szkola={nazwa:nazwa,lat:lat,lon:lon,wschod:lon>21.015,dom:dom};
+ var marker=L.marker([lat,lon],{icon:ikonaSzkoly(szkola)}).addTo(map);
+ szkola.marker=marker;szkoly.push(szkola);
  if(dom&&!mojaSzkola)mojaSzkola=szkola;
  marker.bindPopup(popupHtml(szkola,"pobieram..."));
  marker.on("click",function(){
@@ -200,11 +235,33 @@ function dodajSzkole(nazwa,lat,lon){
   odswiez();
  });
 }
+function ustawSzkole(sz){
+ MOJA_SZKOLA=sz.nazwa;mojaSzkola=sz;
+ try{localStorage.setItem("wojnaMoja",sz.nazwa);}catch(e){}
+ szkoly.forEach(function(x){x.dom=x.nazwa===MOJA_SZKOLA;x.marker.setIcon(ikonaSzkoly(x));});
+ el("picker").style.display="none";
+ wybranaSzkola=sz;map.setView([sz.lat,sz.lon],15);
+ feed("👑 Twoja szkoła: "+sz.nazwa);odswiez();
+}
+function listaSzkol(){
+ var box=el("pickList"),q=el("pickSearch").value.trim().toLowerCase();box.innerHTML="";
+ szkoly.slice().sort(function(a,b){return (+numerSzkoly(a.nazwa)||999)-(+numerSzkoly(b.nazwa)||999);})
+  .filter(function(s){return !q||s.nazwa.toLowerCase().indexOf(q)>=0;})
+  .forEach(function(sz){
+   var b=document.createElement("button");b.textContent=(sz.dom?"👑 ":"🏫 ")+sz.nazwa;
+   b.addEventListener("click",function(){ustawSzkole(sz);});box.appendChild(b);
+  });
+ if(!box.children.length)box.textContent=szkoly.length?"Nie ma takiej szkoły.":"Szkoły jeszcze się ładują...";
+}
+function wyborSzkoly(){el("pickSearch").value="";el("picker").style.display="flex";listaSzkol();}
 function odswiez(){
  el("energy").textContent=energia;el("gems").textContent=klejnoty;
  var proc=Math.round(punktyWschod*100/(punktyWschod+punktyZachod));
  el("score-east").textContent=proc+"%";el("score-west").textContent=(100-proc)+"%";
  el("tug-fill").style.width=proc+"%";
+ el("label-east").textContent="PRAWY BRZEG"+(mojaSzkola&&mojaSzkola.wschod?" ("+skrot(MOJA_SZKOLA)+")":"");
+ el("label-west").textContent="LEWY BRZEG"+(mojaSzkola&&!mojaSzkola.wschod?" ("+skrot(MOJA_SZKOLA)+")":"");
+ el("btn-home").textContent="👑 "+(MOJA_SZKOLA?skrot(MOJA_SZKOLA):"Wybierz szkołę");
  aktualizujPrzycisk();zapisz();
 }
 async function zaladujSzkoly(){
@@ -229,11 +286,17 @@ async function zaladujSzkoly(){
     licznik++;dodajSzkole(nazwa,lat,lon);
    });
    feed("🟢 Załadowano "+licznik+" szkół. Kliknij szkołę!");
+   poZaladowaniu();
    return;
   }catch(e){}
  }
  ZAPASOWE.forEach(function(s){dodajSzkole(s[0],s[1],s[2]);});
  feed("🟡 Serwery zajęte, pokazuję "+ZAPASOWE.length+" szkół z listy zapasowej.");
+ poZaladowaniu();
+}
+function poZaladowaniu(){
+ if(mojaSzkola){odswiez();return;}
+ if(!MOJA_SZKOLA)wyborSzkoly();
 }
 function czyPrzerwa(){
  if(trybTestowy)return true;
@@ -252,19 +315,23 @@ function aktualizujPrzycisk(){
  var btn=el("btn-attack");
  if(!czyPrzerwa()){btn.disabled=true;btn.textContent="🔒 Czekaj na przerwę";return;}
  if(!wybranaSzkola){btn.disabled=true;btn.textContent="👆 Kliknij szkołę";return;}
- if(wybranaSzkola.dom){btn.disabled=true;btn.textContent="👑 Twoja SP 342 · 930 uczniów";return;}
+ if(!mojaSzkola){btn.disabled=false;btn.textContent="👑 Wybierz swoją szkołę";return;}
+ if(wybranaSzkola.dom){btn.disabled=true;btn.textContent="👑 To Twoja szkoła";return;}
  if(silaSzkoly(wybranaSzkola.nazwa)<=0){btn.disabled=false;btn.textContent="🏚️ Misja odbudowy";return;}
  btn.disabled=energia<5;
  btn.textContent="⚔ Bitwa: "+wybranaSzkola.nazwa.slice(0,14)+" (-5⚡)";
 }
 el("btn-home").addEventListener("click",function(){
- if(!mojaSzkola){feed("⏳ Szkoły jeszcze się ładują.");return;}
+ if(!mojaSzkola){wyborSzkoly();return;}
  map.setView([mojaSzkola.lat,mojaSzkola.lon],15);
  wybranaSzkola=mojaSzkola;
  mojaSzkola.marker.openPopup();
  pobierzUczniow(mojaSzkola);
  odswiez();
 });
+el("btn-change").addEventListener("click",wyborSzkoly);
+el("pickSearch").addEventListener("input",listaSzkol);
+el("pickClose").addEventListener("click",function(){el("picker").style.display="none";});
 el("btn-test").addEventListener("click",function(){trybTestowy=!trybTestowy;aktualizujZegar();});
 el("btn-gps").addEventListener("click",function(){
  if(!navigator.geolocation){feed("⚠️ Brak GPS.");return;}
@@ -284,7 +351,48 @@ var KARTY=[
 {nazwa:"Kosmita",ikona:"👽",hp:240,dmg:24,koszt:3,szybkosc:.6,zasieg:15,obszar:0,spowalnia:true}
 ];
 var bitwa=null;
+/* postacie: nogi, ręce i skrzydła to osobne części, które rusza CSS */
+function czesc(kl,ox,oy,svg){return '<g class="'+kl+'" style="transform-origin:'+ox+'px '+oy+'px">'+svg+'</g>';}
+function pr(x,y,w,h,f,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" fill="'+f+'"/>';}
+function ko(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';}
+function wi(p,f){return '<polygon points="'+p+'" fill="'+f+'"/>';}
+function oczy(y,d,f){return ko(32-d,y,1.8,f||"#111")+ko(32+d,y,1.8,f||"#111");}
+function figura(i,wrog){
+ var t=wrog?"#ff2a6d":"#00b8e6";
+ function nogi(c,but){return czesc("nl",27,44,pr(23,43,8,16,c,3)+pr(21,56,11,6,but,3))+czesc("nr",37,44,pr(33,43,8,16,c,3)+pr(32,56,11,6,but,3));}
+ function reka(c,dlon,bron){return czesc("reka",45,30,pr(42,28,7,17,c,3)+ko(45.5,46,3.8,dlon)+(bron||""))+pr(15,28,7,17,c,3)+ko(18.5,46,3.8,dlon);}
+ var s="";
+ if(i===0){ /* smok */
+  s=czesc("skrz",24,30,wi("24,32 1,10 5,30 12,28 14,40","#1f7a3a"))+czesc("skrz2",40,30,wi("40,32 63,10 59,30 52,28 50,40","#1f7a3a"))+
+   wi("24,46 4,60 26,54","#2fa04f")+nogi("#2fa04f","#14532d")+'<ellipse cx="32" cy="38" rx="13" ry="14" fill="#35b35a"/><ellipse cx="32" cy="42" rx="7" ry="9" fill="#f2df8c"/>'+
+   ko(32,19,12,"#35b35a")+wi("23,11 20,1 29,9","#f2df8c")+wi("41,11 44,1 35,9","#f2df8c")+oczy(17,5)+ko(29,25,1.3,"#14532d")+ko(35,25,1.3,"#14532d")+pr(22,31,20,4,t,2);
+ }else if(i===1){ /* czarodziej */
+  s=nogi("#3b2a6b","#22183f")+wi("19,50 24,27 40,27 45,50","#5b3fb0")+reka("#5b3fb0","#f0c29b",pr(48,14,3,40,"#7a4a1d",1)+ko(49.5,12,5,t))+
+   ko(32,19,9,"#f0c29b")+wi("24,23 32,40 40,23","#eee")+wi("19,15 34,-2 45,15","#5b3fb0")+pr(17,13,30,4,t,2)+oczy(19,3.5);
+ }else if(i===2){ /* ninja */
+  s=nogi("#1c2333","#0b0f18")+pr(21,27,22,19,"#252e44",6)+reka("#252e44","#f0c29b",wi("46,44 62,30 49,48","#d7dde6"))+
+   ko(32,17,11,"#1c2333")+pr(24,14,16,6,"#f0c29b",3)+oczy(17,3.5)+pr(22,9,20,4,t,2)+pr(21,39,22,4,t,1);
+ }else if(i===3){ /* robot */
+  s=nogi("#7b8794","#4b5563")+pr(19,26,26,20,"#aab4c0",4)+ko(32,36,5,t)+reka("#8d98a6","#4b5563",pr(45,42,14,6,"#4b5563",2))+
+   pr(21,6,22,18,"#c2cbd6",5)+pr(25,11,14,6,"#111827",3)+oczy(14,3.5,t)+pr(31,0,2,7,"#4b5563")+ko(32,1,2.5,t);
+ }else if(i===4){ /* dinozaur */
+  s=wi("22,44 0,38 22,56","#6fbf3a")+nogi("#5aa52c","#2f5d17")+'<ellipse cx="31" cy="38" rx="15" ry="13" fill="#6fbf3a"/>'+
+   pr(26,5,32,18,"#6fbf3a",8)+pr(30,23,26,7,"#5aa52c",3)+wi("34,23 37,28 40,23 43,28 46,23 49,28 52,23","#fff")+ko(38,12,3,"#fff")+ko(39,12,1.6,"#111")+pr(28,20,10,14,"#6fbf3a")+
+   czesc("reka",42,36,pr(40,34,12,5,"#5aa52c",2))+wi("20,28 23,18 27,27","#f59e0b")+wi("14,36 16,27 21,33","#f59e0b")+pr(26,31,14,4,t,2);
+ }else if(i===5){ /* pirat */
+  s=nogi("#4a3426","#1f140d")+pr(21,27,22,19,"#f3f4f6",5)+pr(21,31,22,3,t)+pr(21,38,22,3,t)+reka("#f3f4f6","#f0c29b",'<path d="M46 45Q62 40 60 22Q56 36 45 40z" fill="#d7dde6"/>')+
+   ko(32,18,10,"#f0c29b")+wi("19,14 32,1 45,14","#111827")+pr(18,11,28,4,"#111827",2)+ko(32,8,2.5,"#fff")+pr(34,16,6,5,"#111",2)+ko(28,18,1.8,"#111")+pr(27,24,10,3,"#7a4a1d",1);
+ }else if(i===6){ /* wiking */
+  s=nogi("#5b4636","#2d2018")+pr(19,26,26,21,"#8a5a32",6)+pr(19,40,26,5,t)+reka("#8a5a32","#f0c29b",pr(47,18,3,32,"#6b4423",1)+wi("50,18 62,12 62,32 50,28","#cbd5e1"))+
+   ko(32,19,9,"#f0c29b")+wi("23,20 32,42 41,20","#e8852b")+'<path d="M21 17Q21 4 32 4Q43 4 43 17z" fill="#9aa5b1"/>'+wi("22,13 11,1 25,8","#fff3cf")+wi("42,13 53,1 39,8","#fff3cf")+oczy(19,3.5);
+ }else{ /* kosmita */
+  s=nogi("#334155","#111827")+pr(23,30,18,16,"#64748b",7)+ko(32,37,3.5,t)+reka("#64748b","#8ee26b",pr(44,43,14,7,t,3))+
+   '<ellipse cx="32" cy="18" rx="15" ry="14" fill="#8ee26b"/><ellipse cx="26" cy="19" rx="4" ry="6" fill="#111"/><ellipse cx="38" cy="19" rx="4" ry="6" fill="#111"/>'+pr(29,27,6,1.5,"#2f6b1d");
+ }
+ return '<svg class="fig f'+i+'" viewBox="0 -4 64 68">'+czesc("tul",32,60,s)+'</svg>';
+}
 el("btn-attack").addEventListener("click",function(){
+ if(!mojaSzkola){wyborSzkoly();return;}
  if(!wybranaSzkola||wybranaSzkola.dom)return;
  if(silaSzkoly(wybranaSzkola.nazwa)<=0){otworzMisje(wybranaSzkola);return;}
  if(energia<5||!czyPrzerwa())return;
@@ -301,16 +409,19 @@ function rysujKarty(){
   var k=KARTY[kartaIdx];
   var b=document.createElement("button");
   b.className="card";
-  b.innerHTML='<span class="ci">'+k.ikona+"</span>"+k.nazwa+"<br>🧪"+k.koszt;
-  b.disabled=!bitwa||bitwa.koniec||bitwa.eliksir<k.koszt;
+  b.innerHTML='<span class="ci">'+figura(kartaIdx,false)+"</span>"+k.nazwa+"<br>🧪"+k.koszt;
+  b.disabled=!bitwa||bitwa.koniec;
+  if(bitwa&&bitwa.eliksir<k.koszt)b.classList.add("low");
   b.addEventListener("click",function(){
-   if(!bitwa||bitwa.koniec||bitwa.eliksir<k.koszt)return;
+   if(!bitwa||bitwa.koniec)return;
+   if(bitwa.eliksir<k.koszt){el("battleMsg").textContent="Za mało 🧪 na: "+k.nazwa+" ("+Math.floor(bitwa.eliksir)+"/"+k.koszt+")";return;}
    bitwa.eliksir-=k.koszt;
    wystaw(kartaIdx,false);
    el("battleMsg").textContent=k.ikona+" "+k.nazwa+" wchodzi do walki!";
    var nowa;
    do{nowa=Math.floor(Math.random()*KARTY.length);}while(bitwa.reka.indexOf(nowa)>=0);
    bitwa.reka[miejsce]=nowa;
+   rysujKarty();
    rysujBitwe();
   });
   box.appendChild(b);
@@ -319,19 +430,22 @@ function rysujKarty(){
 function startBitwy(szkola){
  bitwa={szkola:szkola,czas:60,eliksir:5,eliksirWroga:5,mojaWieza:1000,wrogaWieza:1000,jednostki:[],koniec:false,timer:null,reka:losowaReka()};
  el("battle").style.display="flex";
- el("battleTitle").textContent="⚔️ SP 342 kontra "+szkola.nazwa.slice(0,24);
+ el("battleTitle").textContent="⚔️ "+skrot(MOJA_SZKOLA)+" kontra "+skrot(szkola.nazwa);
+ var ile=uczniowieZnani(MOJA_SZKOLA);
+ el("myName").textContent="👑 "+skrot(MOJA_SZKOLA)+(ile?" · "+ile+" uczniów":"");
  el("enemyName").textContent=szkola.nazwa.slice(0,26);
  el("battleMsg").textContent="Wystawiaj postacie! Osłab szkołę, nie zdobywaj jej.";
  el("closeBattle").style.display="none";
  document.querySelectorAll(".unit").forEach(function(u){u.remove();});
+ rysujKarty();
  rysujBitwe();
  bitwa.timer=setInterval(krokBitwy,100);
 }
 function wystaw(kartaIdx,wrog){
  var k=KARTY[kartaIdx];
  var div=document.createElement("div");
- div.className="unit"+(wrog?" enemy":"");
- div.innerHTML=k.ikona+'<span class="uhp"><span class="uhpf"></span></span>';
+ div.className="unit"+(wrog?" enemy":"")+(kartaIdx===4||kartaIdx===0?" f4big":"");
+ div.innerHTML='<span class="uhp"><span class="uhpf"></span></span>'+figura(kartaIdx,wrog);
  el("arena").appendChild(div);
  bitwa.jednostki.push({el:div,wrog:wrog,hp:k.hp,maxHp:k.hp,dmg:k.dmg,szybkosc:k.szybkosc,zasieg:k.zasieg,obszar:k.obszar,spowalnia:k.spowalnia,x:35+Math.random()*30,y:wrog?16:84,atakTimer:0,spowolnienie:0});
 }
@@ -347,7 +461,7 @@ function krokBitwy(){
  bitwa.jednostki.forEach(function(u){
   if(u.hp<=0)return;
   if(u.spowolnienie>0)u.spowolnienie-=0.1;
-  var szyb=u.szybkosc*(u.spowolnienie>0?0.45:1);
+  var szyb=u.szybkosc*(u.spowolnienie>0?0.45:1),ox=u.x,oy=u.y,przed=u.atakTimer;
   var cel=null,najblizsza=999;
   bitwa.jednostki.forEach(function(v){
    if(v.hp<=0||v.wrog===u.wrog)return;
@@ -380,6 +494,8 @@ function krokBitwy(){
     u.x+=(50-u.x)*0.01;
    }
   }
+  u.el.classList.toggle("walk",u.x!==ox||u.y!==oy);
+  if(u.atakTimer===1&&przed<1){u.el.classList.remove("hit");void u.el.offsetWidth;u.el.classList.add("hit");}
  });
  bitwa.jednostki=bitwa.jednostki.filter(function(u){
   if(u.hp<=0){u.el.remove();return false;}
@@ -395,7 +511,10 @@ function rysujBitwe(){
  el("enemyHpFill").style.width=Math.max(0,bitwa.wrogaWieza/10)+"%";
  el("elixirFill").style.width=(bitwa.eliksir*10)+"%";
  el("elixirText").textContent="🧪 "+Math.floor(bitwa.eliksir)+"/10";
- rysujKarty();
+ var przyciski=el("cards").children;
+ bitwa.reka.forEach(function(idx,m){
+  if(przyciski[m]){przyciski[m].disabled=bitwa.koniec;przyciski[m].classList.toggle("low",bitwa.eliksir<KARTY[idx].koszt);}
+ });
  bitwa.jednostki.forEach(function(u){
   u.el.style.left=u.x+"%";u.el.style.top=u.y+"%";
   u.el.querySelector(".uhpf").style.width=Math.max(0,u.hp*100/u.maxHp)+"%";
@@ -409,7 +528,9 @@ function koniecBitwy(){
  var nazwa=bitwa.szkola.nazwa;
  sily[nazwa]=Math.max(0,silaSzkoly(nazwa)-oslabienie);
  var wygrana=bitwa.wrogaWieza<bitwa.mojaWieza;
- if(wygrana){punktyWschod+=30;klejnoty+=2;}else punktyZachod+=20;
+ var mojWschod=mojaSzkola&&mojaSzkola.wschod;
+ if(wygrana){klejnoty+=2;if(mojWschod)punktyWschod+=30;else punktyZachod+=30;}
+ else{if(mojWschod)punktyZachod+=20;else punktyWschod+=20;}
  var tekst=sily[nazwa]<=0
   ?"🏚️ "+nazwa+" wyzerowana! Trzeba misji odbudowy."
   :(wygrana?"🏆 Wygrana! ":"💥 Porażka. ")+"Osłabiłeś szkołę o "+oslabienie+" siły. Zostało jej "+sily[nazwa]+" / "+SILA_START;
