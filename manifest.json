@@ -1,1 +1,1 @@
-{"name":"Wojna Szkół","short_name":"Wojna Szkół","start_url":"./","display":"fullscreen","orientation":"any","background_color":"#0b1620","theme_color":"#0b1620","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{"name":"Wojna Szkół","short_name":"Wojna Szkół","start_url":"./","display":"fullscreen","orientation":"landscape","background_color":"#0b1620","theme_color":"#0b1620","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
