@@ -280,4 +280,223 @@ function odczytaj(tekst){
 }
 async function podziel(tekst){
   if(navigator.share){
-    try{await navigator.share({text:tekst});return "Wysłane. Jeśli link się nie otworzy, drugi gracz może skopiować całą wiadomość i wkleić ją na stron
+    try{await navigator.share({text:tekst});return "Wysłane. Jeśli link się nie otworzy, drugi gracz może skopiować całą wiadomość i wkleić ją na stronie gry.";}
+    catch(e){if(e.name==="AbortError")return "";}
+  }
+  try{await navigator.clipboard.writeText(tekst);return "Skopiowane. Wklej to w wiadomości.";}
+  catch(e){return tekst;}
+}
+
+/* ---------- dzwiek i wibracje ---------- */
+let audio=null;
+function wlaczDzwiek(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){}
+}
+function pik(hz,ms){
+  if(navigator.vibrate)navigator.vibrate(ms);
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.frequency.value=hz;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000+.05);
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+ms/1000+.06);
+}
+
+/* ---------- aparat ---------- */
+let film=null,strumien=null,blokada=null,robotnik=null,czeka=null,wlacza=false;
+const kl=document.createElement("canvas"),kx=kl.getContext("2d",{willReadFrequently:true});
+function zapytaj(q,przeslij){
+  if(!robotnik){
+    robotnik=new Worker(URL.createObjectURL(new Blob([$("rozp").textContent],{type:"text/javascript"})));
+    robotnik.onmessage=e=>{const c=czeka;czeka=null;if(c)c(e.data);};
+  }
+  return new Promise(ok=>{czeka=ok;robotnik.postMessage(q,przeslij||[]);});
+}
+function klatka(){
+  const s=480/Math.max(film.videoWidth,film.videoHeight);
+  const w=Math.round(film.videoWidth*s),h=Math.round(film.videoHeight*s);
+  if(kl.width!==w||kl.height!==h){kl.width=w;kl.height=h;}
+  kx.drawImage(film,0,0,w,h);
+  const d=kx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  return g;
+}
+const spij=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function wejdz(){
+  if(strumien||wlacza)return;
+  wlacza=true;wlaczDzwiek();
+  try{
+    strumien=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+    film=document.createElement("video");film.id="obraz";film.playsInline=true;film.muted=true;film.srcObject=strumien;
+    document.body.prepend(film);await film.play();
+    while(!film.videoWidth)await spij(50);
+  }catch(e){
+    wlacza=false;zamknij();
+    alert("Nie udało się włączyć aparatu. Zezwól na aparat: ⋮ → Ustawienia → Ustawienia witryn → Aparat.\n\n("+(e.message||e)+")");
+    return;
+  }
+  wlacza=false;
+  document.body.classList.add("wAR");$("ar").classList.add("on");
+  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(b=>{strumien?blokada=b:b.release();}).catch(()=>{});
+  if(rola==="chowa"&&!proba){nowy=[];pokazKrok();}else szukaj();
+}
+function zamknij(){
+  if(strumien)strumien.getTracks().forEach(t=>t.stop());
+  strumien=null;if(film)film.remove();film=null;
+  if(blokada){blokada.release();blokada=null;}
+  $("prezent").hidden=$("celownik").hidden=true;
+  $("ar").classList.remove("on");document.body.classList.remove("wAR");
+}
+function napisz(a,b){$("napis").textContent=a;$("maly").textContent=b;}
+
+/* ---------- chowanie ---------- */
+function pokazKrok(){
+  const k=KROKI[nowy.length];
+  napisz((nowy.length+1)+" z "+KROKI.length+": "+k[0],k[1]);
+  $("celownik").hidden=false;$("aZdj").hidden=false;$("aZdj").disabled=false;$("lap").hidden=true;
+}
+$("aZdj").onclick=async()=>{
+  $("aZdj").disabled=true;napisz("Nie ruszaj telefonem…","Zapamiętuję to miejsce.");
+  const k=[];
+  for(let i=0;i<4;i++){await spij(110);if(!strumien)return;k.push(klatka());}
+  const w=kl.width,h=kl.height,o=await zapytaj({t:"zdjecie",k,w,h});
+  if(!strumien)return;
+  if(o.p.length<45){
+    pik(200,300);napisz("Za mało szczegółów","Gładka ściana albo za ciemno. Wyceluj tak, żeby było widać więcej przedmiotów.");
+    $("aZdj").disabled=false;return;
+  }
+  nowy.push({cx:w/2,cy:h/2,p:o.p});pik(900,90);
+  if(nowy.length<KROKI.length){pokazKrok();return;}
+  skarby.push(nowy);nowy=[];zamknij();pokazWyslij();
+};
+
+/* ---------- szukanie ---------- */
+let cel=null;     // ostatnio widziany prezent {s,t}
+async function szukaj(){
+  $("aZdj").hidden=true;$("celownik").hidden=true;$("lap").hidden=true;
+  if(!startCzas)startCzas=Date.now();
+  cel=null;
+  let cieplo=0,seria=[],ostatniPik=0;
+  const moj=strumien;
+  await spij(0);
+  zapytaj({t:"wzorce",w:skarby.flat()});czeka=null;
+  while(strumien===moj&&moj){
+    const g=klatka(),w=kl.width,h=kl.height;
+    const {r}=await zapytaj({t:"szukaj",k:g,w,h},[g.buffer]);
+    if(strumien!==moj)return;
+    const t=Date.now();let widac=null;
+    r.forEach((z,i)=>{
+      const s=Math.floor(i/KROKI.length);
+      if(!z||znalezione.has(s)){seria[i]=0;return;}
+      seria[i]=(seria[i]||0)+1;
+      if(z.n<11&&seria[i]<2)return;               // slabe trafienie musi sie powtorzyc
+      if(i%KROKI.length&&z.sk>.5){if(!widac||z.n>widac.n)widac={...z,s};}
+      else cieplo=t;
+    });
+    const el=$("prezent");
+    if(widac){
+      const sk=Math.max(innerWidth/w,innerHeight/h);   // obraz wypelnia ekran i jest przyciety
+      const x=innerWidth/2+(widac.x-w/2)*sk,y=innerHeight/2+(widac.y-h/2)*sk;
+      el.style.transform="translate("+x+"px,"+y+"px) scale("+Math.min(2.2,widac.sk)+")";
+      el.hidden=false;cel={s:widac.s,t};cieplo=t;
+    }else if(!cel||t-cel.t>900)el.hidden=true;
+    const goraco=cel&&t-cel.t<2000&&!znalezione.has(cel.s),letnio=t-cieplo<5000;
+    $("lap").hidden=!goraco;
+    napisz(goraco?"🔥 Jest! Łap go!":letnio?"😅 Ciepło! To gdzieś tutaj":"❄️ Zimno. Szukaj dalej",
+      (goraco?"":letnio?"Podejdź bliżej i oglądaj meble. ":"Chodź powoli i pokazuj telefonowi pokoje. ")+"Skarby: "+znalezione.size+" z "+skarby.length+"  Czas: "+mmss(czas()));
+    if((goraco&&t-ostatniPik>400)||(!goraco&&letnio&&t-ostatniPik>1300)){ostatniPik=t;pik(goraco?1100:700,50);}
+    await spij(30);
+  }
+}
+$("lap").onclick=()=>{
+  if(!cel||znalezione.has(cel.s))return;
+  znalezione.add(cel.s);cel=null;$("prezent").hidden=true;$("lap").hidden=true;pik(1400,250);
+  if(znalezione.size<skarby.length)return;
+  wynik=czas();zamknij();
+  if(proba){koniecProby();alert("Działa! Skarb znaleziony w "+mmss(wynik)+".");}else pokazKoniec();
+};
+function koniecProby(){proba=false;znalezione.clear();startCzas=0;pokazWyslij();}
+$("aWyj").onclick=()=>{
+  zamknij();
+  if(proba)koniecProby();else if(rola==="chowa"&&skarby.length)pokazWyslij();
+};
+
+/* ---------- ekrany ---------- */
+function instrukcja(){
+  const ch=rola==="chowa";
+  $("iTyt").textContent=ch?"Chowasz skarb":"Szukasz skarbu";
+  $("iLista").replaceChildren(...(ch?[
+    "Wybierz kryjówkę, przy której widać różne rzeczy: półkę, biurko, kuchenny blat. Gładka ściana się nie nada.",
+    "Zapamiętasz ją trzy razy: z progu pokoju, z bliska i z boku. Za każdym razem wyceluj w kryjówkę.",
+    "Potem nie przestawiajcie tam rzeczy i nie zmieniajcie światła."
+  ]:[
+    "Chodź po mieszkaniu i powoli pokazuj telefonowi pokoje oraz meble.",
+    "Gdy telefon rozpozna pokój, zrobi się ciepło i zacznie pikać.",
+    "Podejdź bliżej i oglądaj meble. Gdy pojawi się prezent, naciśnij ŁAP!"
+  ]).map(t=>{const l=document.createElement("li");l.textContent=t;return l;}));
+  const p=gra&&gra.p;$("iPod").hidden=!p;$("iPod").textContent="Podpowiedź: "+p;
+  ekran("instr");
+}
+function pokazWyslij(){
+  $("wIle").textContent="Skarby: "+(tryb==="a"?skarby.length:wybrane.size)+".";
+  $("bProba").hidden=tryb!=="a";$("bWiecej").hidden=tryb!=="a"||skarby.length>=MAX_SKARBOW;
+  $("wInfo").hidden=true;ekran("wyslij");
+}
+function pokazKoniec(){$("eCzas").textContent="Twój czas: "+mmss(wynik);ekran("koniec");}
+function stanKart(){
+  $("kStan").textContent="Znalezione: "+znalezione.size+" z "+gra.k.length+"  Czas: "+mmss(czas());
+}
+$("bApar").onclick=()=>{rola="chowa";tryb="a";skarby=[];instrukcja();};
+$("bWejdz").onclick=wejdz;
+$("bWiecej").onclick=wejdz;
+$("bProba").onclick=async()=>{proba=true;znalezione.clear();startCzas=0;kara=0;await wejdz();if(!strumien)proba=false;};
+$("bKart").onclick=()=>{
+  rola="chowa";tryb="k";wybrane.clear();
+  $("siatka").replaceChildren(...Array.from({length:12},(_,i)=>{
+    const b=document.createElement("button");b.textContent=i+1;
+    b.onclick=()=>{
+      wybrane.has(i+1)?wybrane.delete(i+1):wybrane.add(i+1);
+      b.classList.toggle("wyb");$("bKartOk").disabled=!wybrane.size;
+    };return b;
+  }));
+  $("bKartOk").disabled=true;ekran("karty");
+};
+$("bKartOk").onclick=pokazWyslij;
+$("bWyslij").onclick=async()=>{
+  const kod=tryb==="a"?"#v="+koduj():"#k="+naTekst(new TextEncoder().encode(JSON.stringify({k:[...wybrane],p:$("pod").value.trim()})));
+  const w=await podziel("Schowałem skarb! Znajdź go: "+location.href.split("#")[0]+kod);
+  $("wInfo").textContent=w;$("wInfo").hidden=!w;
+};
+$("bWklej").onclick=()=>{
+  const g=odczytaj($("wklej").value);
+  if(g)graj(g);else alert("Nie widzę tu całego linku. Skopiuj całą wiadomość od drugiego gracza.");
+};
+$("bSpr").onclick=()=>{
+  const n=+$("kNr").value;$("kNr").value="";
+  if(!Number.isInteger(n)||n<1||n>12)return;
+  wlaczDzwiek();
+  if(gra.k.includes(n)){znalezione.add(n);pik(1400,250);}
+  else{kara+=KARA_PUDLO;pik(160,400);alert("Pusto! +"+KARA_PUDLO+" sekund");}
+  if(znalezione.size===gra.k.length){wynik=czas();pokazKoniec();}else stanKart();
+};
+$("bWynik").onclick=()=>podziel("Znalazłem wszystkie skarby w "+mmss(wynik)+"! 🏆");
+document.querySelectorAll(".domBtn").forEach(b=>b.onclick=()=>{
+  history.replaceState(null,"",location.href.split("#")[0]);location.reload();
+});
+setInterval(()=>{if($("szukK").classList.contains("on"))stanKart();},1000);
+addEventListener("hashchange",()=>location.reload());
+
+function graj(g){
+  gra=g;rola="szuka";tryb=g.m;
+  if(g.m==="a"){skarby=g.s;instrukcja();return;}
+  $("kPod").hidden=!g.p;$("kPod").textContent="Podpowiedź: "+g.p;
+  startCzas=Date.now();stanKart();ekran("szukK");
+}
+const zLinku=odczytaj(location.hash);
+if(zLinku)graj(zLinku);
+else{
+  ekran("start");
+  if(location.hash.length>1)alert("Link jest niepełny albo ze starej wersji gry. Skopiuj całą wiadomość i wklej ją na dole strony.");
+}
+</script>
+</body>
+</html>
