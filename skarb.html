@@ -25,18 +25,15 @@ input{width:100%;padding:14px;border:0;border-radius:12px;font-size:18px}
 #gora{background:rgba(10,32,38,.82);border-radius:16px;padding:14px;text-align:center}
 #napis{font-size:21px;font-weight:700}
 #maly{font-size:16px;margin-top:4px}
-#pasek{height:12px;border-radius:6px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}
-#pasek i{display:block;height:100%;width:0;background:#ffb52e}
 #dol{display:flex;flex-wrap:wrap;gap:10px}
 #dol button{flex:1 1 40%;margin:0}
 #lap{font-size:26px}
 body.wAR{background:#000;overflow:hidden}
-#obraz{position:fixed;inset:0;width:100%;height:100%;display:block}
+#obraz{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #ar{z-index:2}
-#rzeczyAR{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
-#rzeczyAR span{position:absolute;left:0;top:0;font-size:100px;line-height:100px;width:100px;height:100px;margin:-50px;text-align:center}
-.drobne{font-size:13px;opacity:.75;margin-top:28px}
-.drobne a{color:inherit}
+#prezent{position:fixed;left:0;top:0;font-size:120px;line-height:120px;width:120px;height:120px;margin:-60px;text-align:center;pointer-events:none;z-index:1;transition:transform .2s linear}
+#celownik{position:fixed;left:50%;top:50%;width:150px;height:150px;margin:-75px;border:3px dashed #ffb52e;border-radius:24px;pointer-events:none;z-index:1}
+textarea{width:100%;height:90px;padding:12px;border:0;border-radius:12px;font-size:16px}
 body.wAR .ekran{display:none}
 [hidden]{display:none!important}
 </style>
@@ -46,26 +43,18 @@ body.wAR .ekran{display:none}
 <div class="ekran" id="start">
   <h1>🎁 Ukryty skarb</h1>
   <p>Jeden gracz chowa wirtualny skarb w mieszkaniu, drugi szuka go swoim telefonem.</p>
-  <button id="bAR">Chowam z aparatem (AR)</button>
+  <button id="bApar">Chowam z aparatem</button>
   <button id="bKart" class="b2">Chowam na karteczkach</button>
-  <p class="drobne">Śledzenie AR: 8th Wall XR Engine © 2026 Niantic Spatial, Inc., udostępniony bez gwarancji na <a href="https://github.com/8thwall/engine/blob/main/LICENSE">tej licencji</a>.</p>
+  <p style="margin-top:28px">Dostałeś link, ale się nie otwiera? Skopiuj całą wiadomość i wklej ją tutaj:</p>
+  <textarea id="wklej"></textarea>
+  <button id="bWklej" class="b2">Szukaj skarbu</button>
 </div>
 
 <div class="ekran" id="instr">
   <h1 id="iTyt"></h1>
   <div class="info" id="iPod" hidden></div>
-  <ol>
-    <li>Przyklejcie dwie kartki, <b>1</b> i <b>2</b>, 2–4 metry od siebie i na tej samej wysokości, np. na dwóch końcach przedpokoju. Zostają tam przez całą grę.</li>
-    <li>Zapalcie światło. Na początku trzymaj telefon na wysokości piersi i skieruj aparat trochę w dół, na podłogę i meble. Chodź powoli.</li>
-    <li>Gra poprosi, żeby dotknąć dolną krawędzią telefonu kartki 1, a potem kartki 2. Trzymaj telefon pionowo.</li>
-    <li id="iOst"></li>
-  </ol>
-  <div id="mBox">
-    <p>Ile metrów jest między kartkami?</p>
-    <input id="metry" type="number" inputmode="decimal" step="0.1" min="1.5" max="15" value="3">
-  </div>
-  <div class="info" id="silnik">Pobieram AR…</div>
-  <button id="bWejdz" disabled>Włącz aparat</button>
+  <ol id="iLista"></ol>
+  <button id="bWejdz">Włącz aparat</button>
   <button class="b2 domBtn">Wróć</button>
 </div>
 
@@ -84,7 +73,8 @@ body.wAR .ekran{display:none}
   <input id="pod" maxlength="80" placeholder="np. szukaj tam, gdzie zimno">
   <button id="bWyslij">Wyślij link drugiemu graczowi</button>
   <div class="info" id="wInfo" hidden></div>
-  <button id="bPopraw" class="b2">Popraw kryjówki</button>
+  <button id="bProba" class="b2">Wypróbuj sam</button>
+  <button id="bWiecej" class="b2">Ukryj jeszcze jeden skarb</button>
   <button class="b2 domBtn">Zacznij od nowa</button>
 </div>
 
@@ -104,30 +94,139 @@ body.wAR .ekran{display:none}
   <button class="b2 domBtn">Zamiana: teraz ja chowam</button>
 </div>
 
-<div id="rzeczyAR"></div>
+<div id="prezent" hidden>🎁</div>
+<div id="celownik" hidden></div>
 <div id="ar">
-  <div id="gora"><div id="napis"></div><div id="maly"></div><div id="pasek" hidden><i></i></div></div>
+  <div id="gora"><div id="napis"></div><div id="maly"></div></div>
   <div id="dol">
-    <button id="aKal"></button>
-    <button id="aSkarb">🎁 Ukryj skarb</button>
-    <button id="aPul">💣 Ukryj pułapkę</button>
-    <button id="aCof" class="b2">Cofnij</button>
-    <button id="aGot" class="b2">Gotowe</button>
+    <button id="aZdj">📸 Zapamiętaj</button>
     <button id="lap">ŁAP!</button>
-    <button id="aPon" class="b2">Ustaw od nowa przy kartkach</button>
+    <button id="aWyj" class="b2">Wyjdź</button>
   </div>
 </div>
 
+<script id="rozp" type="text/plain">
+/* ---------- rozpoznawanie miejsca po wygladzie ---------- */
+const BITY=128,SKALA=1.25,POZIOMY=7;
+const PARY=(()=>{   // stale, losowe pary punktow do porownywania jasnosci
+  let s=12345;const los=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const g=()=>{let v;do v=Math.sqrt(-2*Math.log(los()+1e-9))*Math.cos(6.28318*los())*6;while(Math.abs(v)>14);return Math.round(v);};
+  return Array.from({length:BITY},()=>[g(),g(),g(),g()]);
+})();
+function rozmyj(a,w,h){
+  const b=new Float32Array(w*h),c=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=2;x<w-2;x++){const i=y*w+x;b[i]=(a[i-2]+a[i+2]+4*(a[i-1]+a[i+1])+6*a[i])/16;}
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x;c[i]=(b[i-2*w]+b[i+2*w]+4*(b[i-w]+b[i+w])+6*b[i])/16;}
+  return c;
+}
+function zmniejsz(a,w,h,W,H){
+  const b=new Float32Array(W*H),sx=w/W,sy=h/H;
+  for(let y=0;y<H;y++){
+    const v=Math.max(0,Math.min(h-1.001,(y+.5)*sy-.5)),j=v|0,q=v-j;
+    for(let x=0;x<W;x++){
+      const u=Math.max(0,Math.min(w-1.001,(x+.5)*sx-.5)),i=u|0,p=u-i,k=j*w+i;
+      b[y*W+x]=(a[k]*(1-p)+a[k+1]*p)*(1-q)+(a[k+w]*(1-p)+a[k+w+1]*p)*q;
+    }
+  }
+  return b;
+}
+// Znajduje charakterystyczne punkty. naPoziom: ile najwyzej na kazdym powiekszeniu
+function punkty(szary,w0,h0,ile){
+  const wyn=[];let a=szary,w=w0,h=h0;
+  for(let l=0;l<POZIOMY;l++){
+    if(l){const W=Math.round(w0/SKALA**l),H=Math.round(h0/SKALA**l);a=zmniejsz(a,w,h,W,H);w=W;h=H;}
+    if(Math.min(w,h)<50)break;
+    const g=rozmyj(a,w,h),n=w*h,R=new Float32Array(n);
+    const xx=new Float32Array(n),yy=new Float32Array(n),xy=new Float32Array(n);
+    for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){const i=y*w+x,p=g[i+1]-g[i-1],q=g[i+w]-g[i-w];xx[i]=p*p;yy[i]=q*q;xy[i]=p*q;}
+    const A=rozmyj(xx,w,h),B=rozmyj(yy,w,h),C=rozmyj(xy,w,h);
+    for(let i=0;i<n;i++){const d=(A[i]-B[i])/2;R[i]=(A[i]+B[i])/2-Math.sqrt(d*d+C[i]*C[i]);}
+    const kr=16,sr=[],K=32,kos=new Map();
+    for(let y=kr;y<h-kr;y++)for(let x=kr;x<w-kr;x++){
+      const i=y*w+x,r=R[i];
+      if(r<3||r<=R[i-1]||r<R[i+1]||r<=R[i-w]||r<R[i+w]||r<=R[i-w-1]||r<R[i+w+1]||r<=R[i-w+1]||r<R[i+w-1])continue;
+      const k=((y/K)|0)*64+((x/K)|0);let t=kos.get(k);if(!t)kos.set(k,t=[]);t.push([r,x,y]);
+    }
+    for(const t of kos.values()){t.sort((p,q)=>q[0]-p[0]);t.forEach((p,i)=>sr.push([p[0]/(1+i*i*.5),p[1],p[2],p[0]]));}
+    sr.sort((p,q)=>q[0]-p[0]);
+    const g2=rozmyj(g,w,h),s=w0/w;
+    for(const [oc,x,y] of sr.slice(0,Math.round(ile/SKALA**l))){
+      const d=new Uint32Array(BITY/32),i=y*w+x;
+      for(let b=0;b<BITY;b++){const p=PARY[b];if(g2[i+p[1]*w+p[0]]<g2[i+p[3]*w+p[2]])d[b>>5]|=1<<(b&31);}
+      wyn.push({x:(x+.5)*s,y:(y+.5)*s,l,oc,d});
+    }
+  }
+  return wyn;
+}
+const bity=v=>{v-=(v>>>1)&0x55555555;v=(v&0x33333333)+((v>>>2)&0x33333333);return(((v+(v>>>4))&0x0f0f0f0f)*0x01010101)>>>24;};
+function roznica(a,b){let s=0;for(let i=0;i<a.length;i++)s+=bity(a[i]^b[i]);return s;}
+// Wybiera do zapamietania najlepsze punkty, rozlozone po calym kadrze
+function wybierz(p,ile){
+  const wz=[];
+  for(const q of [...p].sort((a,b)=>b.oc-a.oc)){
+    if(wz.length>=ile)break;
+    if(wz.some(r=>Math.hypot(r.x-q.x,r.y-q.y)<14&&Math.abs(r.l-q.l)<2))continue;
+    if(wz.some(r=>roznica(r.d,q.d)<BITY*.17))continue;   // powtarzalny wzor
+    wz.push(q);
+  }
+  return wz;
+}
+// Szuka zapamietanego widoku w obrazie. Zwraca liczbe zgodnych punktow i przeksztalcenie
+function dopasujWidok(wz,ob){
+  const par=[];
+  for(const p of wz){
+    let a=999,b=999,n=null;
+    for(const q of ob){
+      const d=roznica(p.d,q.d);
+      if(d<a){if(!n||Math.hypot(n.x-q.x,n.y-q.y)>8)b=a;a=d;n=q;}
+      else if(d<b&&Math.hypot(n.x-q.x,n.y-q.y)>8)b=d;
+    }
+    if(n&&a<BITY*.3&&a<b*.88)par.push([p,n]);
+  }
+  let naj={n:0};
+  const licz=(m,tol)=>par.filter(([p,q])=>Math.hypot(m[0]*p.x-m[1]*p.y+m[2]-q.x,m[1]*p.x+m[0]*p.y+m[3]-q.y)<tol);
+  for(let i=0;i<par.length;i++)for(let j=0;j<i;j++){
+    const [p,q]=par[i],[r,s]=par[j],dx=r.x-p.x,dy=r.y-p.y,e=dx*dx+dy*dy;
+    if(e<900)continue;
+    const ex=s.x-q.x,ey=s.y-q.y,A=(dx*ex+dy*ey)/e,B=(dx*ey-dy*ex)/e,sk=Math.hypot(A,B);
+    if(sk<.3||sk>3.2||Math.abs(Math.atan2(B,A))>.5)continue;
+    const m=[A,B,q.x-A*p.x+B*p.y,q.y-B*p.x-A*p.y],z=licz(m,12+10*sk);
+    if(z.length>naj.n)naj={n:z.length,m,z,sk};
+  }
+  naj.par=par.length;
+  return naj;
+}
+
+let wzorce=[];
+onmessage=({data:q})=>{
+  if(q.t==="wzorce"){wzorce=q.w;return;}
+  const ob=k=>punkty(Float32Array.from(k),q.w,q.h,180);
+  if(q.t==="szukaj"){
+    const p=ob(q.k);
+    postMessage({t:"szukaj",r:wzorce.map(v=>{
+      const z=dopasujWidok(v.p,p);
+      return z.n<8?null:{n:z.n,sk:z.sk,x:z.m[0]*v.cx-z.m[1]*v.cy+z.m[2],y:z.m[1]*v.cx+z.m[0]*v.cy+z.m[3]};
+    })});
+  }else{   // zdjecie: z kilku klatek bierzemy najostrzejsza
+    let naj=null,ocena=-1;
+    for(const k of q.k){const p=wybierz(ob(k),80),s=p.reduce((a,b)=>a+Math.sqrt(b.oc),0);if(s>ocena){ocena=s;naj=p;}}
+    postMessage({t:"zdjecie",p:naj.map(p=>({x:p.x,y:p.y,d:p.d}))});
+  }
+};
+</script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const WIDAC=1.5;      // z ilu metrow widac prezent
-const KARA_PULAPKA=30, KARA_PUDLO=20;
+const KARA_PUDLO=20, MAX_SKARBOW=3;
+const KROKI=[
+  ["Stań w progu pokoju","Wyceluj w miejsce, gdzie ukryjesz skarb. W kadrze ma być dużo mebli."],
+  ["Podejdź na około metr","Wyceluj dokładnie w kryjówkę. Tu pojawi się prezent."],
+  ["Zrób krok w bok","Wyceluj w tę samą kryjówkę z innej strony."]
+];
 
-let rola="chowa", gra=null;       // gra = dane odebrane z linku
-let rzeczy=[];                    // {x,y,z,t} t: 1 skarb, 0 pulapka
-let znalezione=new Set(), startCzas=0, kara=0, wybrane=new Set();
-let odlegloscKartek=0;
+let rola="chowa",tryb="a",gra=null,proba=false;
+let skarby=[];                 // skarb = 3 widoki: z progu, z bliska, z boku. Widok = {cx,cy,p:[{x,y,d}]}
+let nowy=[],znalezione=new Set(),startCzas=0,kara=0,wynik=0,wybrane=new Set();
 
 function ekran(id){
   document.querySelectorAll(".ekran").forEach(e=>e.classList.toggle("on",e.id===id));
@@ -137,336 +236,48 @@ const czas=()=>startCzas?Math.floor((Date.now()-startCzas)/1000)+kara:0;
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
 /* ---------- link ---------- */
-function koduj(o){
-  const b=new TextEncoder().encode(JSON.stringify(o));
-  return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-}
-function dekoduj(s){
-  const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
-}
-function sprawdzGre(g){
-  if(!g||typeof g!=="object")return false;
-  if(g.m==="k")return Array.isArray(g.k)&&g.k.length>0&&g.k.every(n=>Number.isInteger(n)&&n>0&&n<13);
-  return g.m==="a"&&g.d>0&&Array.isArray(g.r)&&g.r.some(r=>r[3]===1)&&
-    g.r.every(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite));
-}
-async function podziel(tekst,url){
-  if(navigator.share){
-    try{await navigator.share(url?{text:tekst,url}:{text:tekst});return "Wysłane.";}
-    catch(e){if(e.name==="AbortError")return "";}
+const naTekst=b=>{let s="";for(const c of b)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const zTekstu=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const suma=b=>{let s=7;for(const c of b)s=(s*31+c)%65521;return s;};
+function koduj(){
+  const b=[skarby.length];
+  for(const s of skarby)for(const v of s){
+    b.push(v.p.length,Math.round(v.cx/2),Math.round(v.cy/2));
+    for(const p of v.p){b.push(Math.round(p.x/2),Math.round(p.y/2));for(const d of p.d)b.push(d&255,d>>>8&255,d>>>16&255,d>>>24);}
   }
-  const calosc=url?tekst+" "+url:tekst;
-  try{await navigator.clipboard.writeText(calosc);return "Skopiowane. Wklej to w wiadomości.";}
-  catch(e){return calosc;}
+  b.push(...new TextEncoder().encode($("pod").value.trim()));
+  const s=suma(b);
+  return naTekst([s>>8,s&255,...b]);
 }
-
-/* ---------- dzwiek i wibracje ---------- */
-let audio=null;
-function wlaczDzwiek(){
-  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){}
-}
-function pik(hz,ms){
-  if(navigator.vibrate)navigator.vibrate(ms);
-  if(!audio)return;
-  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
-  o.frequency.value=hz;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000+.05);
-  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+ms/1000+.06);
-}
-
-/* ---------- uklad wspolrzednych z dwoch kartek ---------- */
-let kA=null,uklad=null,krok=1;
-function zrobUklad(a,b){
-  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
-  return {a,ux:dx/d,uz:dz/d,d,k:odlegloscKartek/d};   // k: ile metrow ma jednostka silnika
-}
-function doKartek(p){
-  const x=p.x-uklad.a.x,z=p.z-uklad.a.z;
-  const k=uklad.k;
-  return {x:(x*uklad.ux+z*uklad.uz)*k,y:(p.y-uklad.a.y)*k,z:(-x*uklad.uz+z*uklad.ux)*k};
-}
-function doSwiata(q){
-  const k=uklad.k,r={x:q.x/k,y:q.y/k,z:q.z/k};
-  return {x:uklad.a.x+r.x*uklad.ux-r.z*uklad.uz,y:uklad.a.y+r.y,z:uklad.a.z+r.x*uklad.uz+r.z*uklad.ux};
-}
-
-/* ---------- AR ---------- */
-const SILNIK="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js";
-let sesja=false,plotno=null,poza=null,ostatniPik=0,komunikat="",komDo=0,wideo={w:0,h:0},ladowanie=null,blokada=null;
-function powiedz(t,ms){komunikat=t;komDo=performance.now()+(ms||2500);}
-
-function pobierzSilnik(){
-  if(ladowanie)return ladowanie;
-  $("silnik").textContent="Pobieram AR (za pierwszym razem kilka MB)…";
-  ladowanie=new Promise((ok,zle)=>{
-    addEventListener("xrloaded",ok,{once:true});
-    const s=document.createElement("script");
-    s.src=SILNIK;s.async=true;s.crossOrigin="anonymous";s.dataset.preloadChunks="slam";
-    s.onerror=()=>zle(new Error("brak połączenia"));
-    document.head.append(s);
-  }).then(()=>XR8.loadChunk("slam")).then(()=>{
-    const ok=XR8.XrDevice.isDeviceBrowserCompatible({allowedDevices:XR8.XrConfig.device().MOBILE});
-    $("silnik").textContent=ok?"✅ AR gotowe.":"Ta przeglądarka nie nadaje się do AR. Otwórz stronę w Chrome albo zagrajcie na karteczkach.";
-    $("bWejdz").disabled=!ok;
-  }).catch(e=>{
-    ladowanie=null;$("bWejdz").disabled=true;
-    $("silnik").textContent="Nie udało się pobrać AR ("+e.message+"). Sprawdź internet i odśwież stronę.";
-  });
-  return ladowanie;
-}
-
-// Plotno ma proporcje ekranu, ale nie wiecej pikseli niz obraz z aparatu
-function dopasuj(){
-  if(!plotno||!wideo.w)return;
-  const W=innerWidth*devicePixelRatio,H=innerHeight*devicePixelRatio,pion=H>=W;
-  const vw=pion?Math.min(wideo.w,wideo.h):Math.max(wideo.w,wideo.h),vh=pion?Math.max(wideo.w,wideo.h):Math.min(wideo.w,wideo.h);
-  const s=Math.min(1,vw/W,vh/H),w=Math.round(W*s),h=Math.round(H*s);
-  if(plotno.width!==w||plotno.height!==h){plotno.width=w;plotno.height=h;}
-}
-addEventListener("resize",dopasuj);
-
-async function wejdzAR(){
-  if(sesja)return;
-  if(rola==="chowa"){
-    const m=parseFloat($("metry").value.replace(",","."));
-    if(!(m>=1.5&&m<=15)){alert("Wpisz odległość między kartkami od 1,5 do 15 metrów.");return;}
-    if(!rzeczy.length)odlegloscKartek=m;
-  }
-  wlaczDzwiek();
-  try{   // iPhone pyta o zgode na czujniki ruchu
-    if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission();
-    if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission();
-  }catch(e){}
-  try{
-    sesja=true;odNowa();
-    plotno=document.createElement("canvas");plotno.id="obraz";plotno.width=720;plotno.height=1280;
-    document.body.prepend(plotno);
-    $("ar").classList.add("on");document.body.classList.add("wAR");
-    XR8.XrController.configure({disableWorldTracking:false,scale:"responsive"});
-    XR8.XrController.updateCameraProjectionMatrix({origin:{x:0,y:1.4,z:0},facing:{w:1,x:0,y:0,z:0}});
-    XR8.addCameraPipelineModules([
-      XR8.GlTextureRenderer.pipelineModule(),
-      XR8.XrController.pipelineModule(),
-      {name:"skarb",
-       onStart:({videoWidth,videoHeight})=>{wideo={w:videoWidth,h:videoHeight};dopasuj();},
-       onVideoSizeChange:({videoWidth,videoHeight})=>{wideo={w:videoWidth,h:videoHeight};dopasuj();},
-       onCameraStatusChange:({status})=>{if(status==="failed")bladAR("brak dostępu do aparatu. Zezwól na aparat w ustawieniach strony.");},
-       onException:e=>bladAR(e&&e.type==="permission"?(e.permission==="camera"?"brak dostępu do aparatu":"brak dostępu do czujników ruchu")+". Zezwól w Chrome: ⋮ → Ustawienia → Ustawienia witryn.":e&&e.message||String(e)),
-       onUpdate:({processCpuResult})=>klatka(processCpuResult.reality)}
-    ]);
-    XR8.run({canvas:plotno,allowedDevices:XR8.XrConfig.device().MOBILE});
-    panel(performance.now(),null);
-    if(navigator.wakeLock)navigator.wakeLock.request("screen").then(b=>{sesja?blokada=b:b.release();}).catch(()=>{});
-  }catch(e){bladAR(e.message);}
-}
-function bladAR(t){
-  if(!sesja)return;
-  zamknij();alert("Nie udało się włączyć AR: "+t);
-}
-function zamknij(){
-  if(!sesja)return;
-  sesja=false;poza=null;
-  try{XR8.stop();XR8.clearCameraPipelineModules();}catch(e){}
-  if(blokada){blokada.release();blokada=null;}
-  plotno.remove();plotno=null;
-  $("rzeczyAR").replaceChildren();
-  $("ar").classList.remove("on");document.body.classList.remove("wAR");
-}
-function odNowa(){krok=1;kA=null;uklad=null;}
-function koniecSesji(){
-  zamknij();
-  if(rola==="chowa"){
-    if(rzeczy.some(r=>r.t===1))pokazWyslij();
-  }else if(skarbyZostaly()===0)pokazKoniec();
-}
-const skarbyZostaly=()=>rzeczy.filter((r,i)=>r.t===1&&!znalezione.has(i)).length;
-
-function najblizsza(){
-  let n=null;
-  rzeczy.forEach((r,i)=>{
-    if(znalezione.has(i))return;
-    const s=doSwiata(r),dx=s.x-poza.x,dy=s.y-poza.y,dz=s.z-poza.z,e=Math.hypot(dx,dy,dz),d=e*uklad.k;
-    const patrzy=d<.4||(dx*poza.fx+dy*poza.fy+dz*poza.fz)/e>.85;
-    if(!n||d<n.d)n={i,d,patrzy};
-  });
-  return n;
-}
-
-// Wolane przez silnik przy kazdej klatce obrazu
-function klatka(r){
-  if(!sesja)return;
-  const t=performance.now();
-  poza=null;
-  if(r&&r.position&&r.rotation&&r.trackingStatus==="NORMAL"){
-    const p=r.position,{w,x,y,z}=r.rotation;
-    // osie telefonu w swiecie: prawo, gora, przod
-    poza={x:p.x,y:p.y,z:p.z,
-      rx:1-2*(y*y+z*z),ry:2*(x*y+w*z),rz:2*(x*z-w*y),
-      gx:2*(x*y-w*z),gy:1-2*(x*x+z*z),gz:2*(y*z+w*x),
-      fx:-2*(x*z+w*y),fy:-2*(y*z-w*x),fz:-1+2*(x*x+y*y)};
-  }
-  const cel=poza&&uklad?najblizsza():null;
-  rysuj(t,r&&r.intrinsics);
-  panel(t,cel);
-}
-function rysuj(t,P){
-  const pole=$("rzeczyAR");
-  while(pole.children.length<rzeczy.length)pole.append(document.createElement("span"));
-  [...pole.children].forEach((el,i)=>{
-    const q=rzeczy[i];let widac=false;
-    if(q&&poza&&uklad&&P&&!znalezione.has(i)){
-      const s=doSwiata(q),dx=s.x-poza.x,dy=s.y+Math.sin(t/400+i)*.02/uklad.k-poza.y,dz=s.z-poza.z;
-      const przod=dx*poza.fx+dy*poza.fy+dz*poza.fz,d=Math.hypot(dx,dy,dz)*uklad.k;
-      if(przod>.03&&(rola==="chowa"||d<WIDAC)){
-        const vx=dx*poza.rx+dy*poza.ry+dz*poza.rz,vy=dx*poza.gx+dy*poza.gy+dz*poza.gz;
-        const nx=(P[0]*vx+P[4]*vy-P[8]*przod)/przod,ny=(P[1]*vx+P[5]*vy-P[9]*przod)/przod;
-        const sk=Math.min(6,.22/uklad.k*P[5]/przod*innerHeight/2/100);
-        el.textContent=rola==="chowa"&&q.t===0?"💣":"🎁";
-        el.style.transform="translate("+(nx+1)/2*innerWidth+"px,"+(1-ny)/2*innerHeight+"px) scale("+sk+")";
-        widac=true;
+function dekoduj(t){
+  const a=zTekstu(t),b=a.subarray(2);
+  if(suma(b)!==a[0]*256+a[1])throw 0;
+  let i=1;const w=[];
+  for(let k=0;k<b[0];k++){
+    const s=[];
+    for(let j=0;j<KROKI.length;j++){
+      const n=b[i++],v={cx:b[i++]*2,cy:b[i++]*2,p:[]};
+      for(let m=0;m<n;m++){
+        const p={x:b[i++]*2,y:b[i++]*2,d:new Uint32Array(4)};
+        for(let q=0;q<4;q++,i+=4)p.d[q]=(b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]<<24)>>>0;
+        v.p.push(p);
       }
+      s.push(v);
     }
-    el.hidden=!widac;
-  });
-}
-
-function ust(el,k,v){if(el[k]!==v)el[k]=v;}
-function panel(t,cel){
-  const gotowy=!!uklad,ch=rola==="chowa";
-  let n="",m="",pasek=0,lap=false;
-  if(!poza){n="Szukam położenia…";m="Poruszaj powoli telefonem, pokaż mu meble i podłogę.";}
-  else if(!gotowy){
-    n="Dotknij dolną krawędzią telefonu kartki "+krok;
-    m="Trzymaj telefon pionowo i naciśnij przycisk.";
-  }else if(ch){
-    n="Zbliż telefon do kryjówki";
-    m="Skarby: "+rzeczy.filter(r=>r.t===1).length+"  Pułapki: "+rzeczy.filter(r=>r.t===0).length;
-  }else if(cel){
-    const d=cel.d;
-    n=d<WIDAC?"🔥 Gorąco! Rozejrzyj się":d<2.2?"😅 Ciepło":d<3.5?"🙂 Letnio":d<5?"❄️ Zimno":"🥶 Lodowato";
-    m="Zostało skarbów: "+skarbyZostaly()+"  Czas: "+mmss(czas());
-    pasek=Math.max(4,Math.min(100,100-(d-.5)*14));
-    lap=d<WIDAC&&cel.patrzy;
-    if(t-ostatniPik>Math.max(180,Math.min(2200,d*420))){ostatniPik=t;pik(d<WIDAC?1100:d<3.5?750:420,40);}
+    w.push(s);
   }
-  if(t<komDo)n=komunikat;
-  ust($("napis"),"textContent",n);ust($("maly"),"textContent",m);
-  ust($("pasek"),"hidden",ch||!gotowy||!poza);
-  $("pasek").firstChild.style.width=pasek+"%";
-  ust($("aKal"),"hidden",gotowy);ust($("aKal"),"disabled",!poza);
-  ust($("aKal"),"textContent","Telefon jest przy kartce "+krok);
-  for(const id of ["aSkarb","aPul"]){ust($(id),"hidden",!ch||!gotowy);ust($(id),"disabled",!poza);}
-  ust($("aCof"),"hidden",!ch||!gotowy||!rzeczy.length);
-  ust($("aGot"),"textContent",ch&&rzeczy.some(r=>r.t===1)?"Gotowe":"Wyjdź");
-  ust($("lap"),"hidden",!lap);
-  ust($("aPon"),"hidden",!gotowy);
+  if(!w.length)throw 0;
+  return {m:"a",s:w,p:new TextDecoder().decode(b.subarray(i))};
 }
-
-$("aKal").onclick=()=>{
-  if(!poza)return;
-  const tu={x:poza.x,y:poza.y,z:poza.z};
-  if(krok===1){kA=tu;krok=2;pik(700,60);return;}
-  const u=zrobUklad(kA,tu);
-  if(!(u.k>.25&&u.k<4)){powiedz("Coś się nie zgadza. Wróć do kartki 1 i przejdź powoli do kartki 2.",4500);odNowa();return;}
-  uklad=u;pik(1000,120);
-  if(rola==="szuka"&&!startCzas)startCzas=Date.now();
-  powiedz(rola==="chowa"?"Gotowe! Idź schować skarb":"Start! Szukaj!");
-};
-function poloz(t){
-  if(!poza||!uklad)return;
-  if(rzeczy.length>=12){powiedz("Najwyżej 12 rzeczy");return;}
-  const r=doKartek({x:poza.x+poza.fx*.3/uklad.k,y:poza.y+poza.fy*.3/uklad.k,z:poza.z+poza.fz*.3/uklad.k});
-  rzeczy.push({...r,t});pik(900,80);powiedz(t?"Skarb ukryty!":"Pułapka zastawiona!",1500);
+function odczytaj(tekst){
+  const m=tekst.match(/#([vk])=([\w-]+)/);
+  if(!m)return null;
+  try{
+    if(m[1]==="v")return dekoduj(m[2]);
+    const g=JSON.parse(new TextDecoder().decode(zTekstu(m[2])));
+    return Array.isArray(g.k)&&g.k.length&&g.k.every(n=>Number.isInteger(n)&&n>0&&n<13)?{m:"k",k:[...new Set(g.k)],p:String(g.p||"")}:null;
+  }catch(e){return null;}
 }
-$("aSkarb").onclick=()=>poloz(1);
-$("aPul").onclick=()=>poloz(0);
-$("aCof").onclick=()=>rzeczy.pop();
-$("aGot").onclick=koniecSesji;
-$("aPon").onclick=odNowa;
-$("lap").onclick=()=>{
-  if(!poza||!uklad)return;
-  const c=najblizsza();
-  if(!c||c.d>=WIDAC||!c.patrzy)return;
-  znalezione.add(c.i);
-  if(rzeczy[c.i].t===0){kara+=KARA_PULAPKA;pik(160,500);powiedz("💣 Pułapka! +"+KARA_PULAPKA+" sekund");return;}
-  pik(1400,250);powiedz("💎 Masz skarb!");
-  if(skarbyZostaly()===0){wynik=czas();koniecSesji();}
-};
-
-/* ---------- ekrany ---------- */
-let wynik=0,tryb="a";
-function instrukcja(){
-  const ch=rola==="chowa";
-  $("mBox").hidden=!ch||rzeczy.length>0;
-  $("iTyt").textContent=ch?"Chowasz skarb":"Szukasz skarbu";
-  $("iOst").textContent=ch?"Idź do kryjówki, zbliż do niej telefon i naciśnij „Ukryj skarb”. Szukający nie może patrzeć!"
-    :"Potem chodź po mieszkaniu. Im szybciej telefon pika, tym bliżej prezent. Uważaj, niektóre to pułapki!";
-  const p=gra&&gra.p;$("iPod").hidden=!p;$("iPod").textContent=p?"Podpowiedź: "+p:"";
-  ekran("instr");pobierzSilnik();
-}
-function pokazWyslij(){
-  const s=tryb==="a"?rzeczy.filter(r=>r.t===1).length:wybrane.size;
-  const pu=tryb==="a"?rzeczy.length-s:0;
-  $("wIle").textContent="Skarby: "+s+(pu?", pułapki: "+pu:"")+".";
-  $("wInfo").hidden=true;ekran("wyslij");
-}
-function pokazKoniec(){$("eCzas").textContent="Twój czas: "+mmss(wynik);ekran("koniec");}
-function stanKart(){
-  $("kStan").textContent="Znalezione: "+znalezione.size+" z "+gra.k.length+"  Czas: "+mmss(czas());
-}
-
-$("bAR").onclick=()=>{rola="chowa";tryb="a";rzeczy=[];odlegloscKartek=0;instrukcja();};
-$("bWejdz").onclick=wejdzAR;
-$("bKart").onclick=()=>{
-  rola="chowa";tryb="k";wybrane.clear();
-  $("siatka").replaceChildren(...Array.from({length:12},(_,i)=>{
-    const b=document.createElement("button");b.textContent=i+1;
-    b.onclick=()=>{
-      wybrane.has(i+1)?wybrane.delete(i+1):wybrane.add(i+1);
-      b.classList.toggle("wyb");$("bKartOk").disabled=!wybrane.size;
-    };return b;
-  }));
-  $("bKartOk").disabled=true;ekran("karty");
-};
-$("bKartOk").onclick=pokazWyslij;
-$("bPopraw").onclick=()=>tryb==="a"?instrukcja():ekran("karty");
-$("bWyslij").onclick=async()=>{
-  const o=tryb==="a"
-    ?{m:"a",d:+odlegloscKartek.toFixed(2),r:rzeczy.map(r=>[+r.x.toFixed(2),+r.y.toFixed(2),+r.z.toFixed(2),r.t])}
-    :{m:"k",k:[...wybrane]};
-  const p=$("pod").value.trim();if(p)o.p=p;
-  const w=await podziel("Schowałem skarb! Znajdź go:",location.href.split("#")[0]+"#g="+koduj(o));
-  $("wInfo").textContent=w;$("wInfo").hidden=!w;
-};
-$("bSpr").onclick=()=>{
-  const n=+$("kNr").value;$("kNr").value="";
-  if(!Number.isInteger(n)||n<1||n>12)return;
-  wlaczDzwiek();
-  if(gra.k.includes(n)){znalezione.add(n);pik(1400,250);}
-  else{kara+=KARA_PUDLO;pik(160,400);alert("Pusto! +"+KARA_PUDLO+" sekund");}
-  if(znalezione.size===new Set(gra.k).size){wynik=czas();pokazKoniec();}else stanKart();
-};
-$("bWynik").onclick=()=>podziel("Znalazłem wszystkie skarby w "+mmss(wynik)+"! 🏆");
-document.querySelectorAll(".domBtn").forEach(b=>b.onclick=()=>{
-  history.replaceState(null,"",location.href.split("#")[0]);location.reload();
-});
-setInterval(()=>{if(gra&&gra.m==="k"&&$("szukK").classList.contains("on"))stanKart();},1000);
-addEventListener("hashchange",()=>location.reload());
-
-if(location.hash.startsWith("#g=")){
-  try{const g=dekoduj(location.hash.slice(3));if(sprawdzGre(g))gra=g;}catch(e){}
-  if(!gra)alert("Ten link jest uszkodzony. Poproś o wysłanie go jeszcze raz.");
-}
-if(gra){
-  rola="szuka";tryb=gra.m;
-  if(gra.m==="k"){
-    $("kPod").hidden=!gra.p;$("kPod").textContent="Podpowiedź: "+(gra.p||"");
-    startCzas=Date.now();stanKart();ekran("szukK");
-  }else{
-    rzeczy=gra.r.map(r=>({x:r[0],y:r[1],z:r[2],t:r[3]}));odlegloscKartek=gra.d;
-    instrukcja();
-  }
-}else ekran("start");
-</script>
-</body>
-</html>
+async function podziel(tekst){
+  if(navigator.share){
+    try{await navigator.share({text:tekst});return "Wysłane. Jeśli link się nie otworzy, drugi gracz może skopiować całą wiadomość i wkleić ją na stron
