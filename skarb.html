@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ukryty skarb</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12343b;color:#fff6e0;font:18px/1.45 system-ui,sans-serif}
+.ekran{display:none;max-width:480px;margin:auto;padding:24px 18px 40px}
+.ekran.on{display:block}
+h1{font-size:32px;line-height:1.15;margin:8px 0 12px}
+p,li{margin:8px 0}
+ol{padding-left:24px}
+button{display:block;width:100%;margin:12px 0;padding:16px;border:0;border-radius:14px;background:#ffb52e;color:#2b1a00;font:700 18px system-ui,sans-serif}
+button.b2{background:#2a5a64;color:#fff6e0}
+button:disabled{opacity:.45}
+input{width:100%;padding:14px;border:0;border-radius:12px;font-size:18px}
+.info{background:#1d4650;border-radius:14px;padding:12px 16px;margin:14px 0}
+#siatka{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#siatka button{margin:0;padding:16px 0;background:#2a5a64;color:#fff6e0}
+#siatka button.wyb{background:#ffb52e;color:#2b1a00}
+#ar{display:none}
+#ar.on{display:flex;position:fixed;inset:0;flex-direction:column;justify-content:space-between;padding:16px;background:transparent}
+#gora{background:rgba(10,32,38,.82);border-radius:16px;padding:14px;text-align:center}
+#napis{font-size:21px;font-weight:700}
+#maly{font-size:16px;margin-top:4px}
+#pasek{height:12px;border-radius:6px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}
+#pasek i{display:block;height:100%;width:0;background:#ffb52e}
+#dol{display:flex;flex-wrap:wrap;gap:10px}
+#dol button{flex:1 1 40%;margin:0}
+#lap{font-size:26px}
+body.wAR{background:transparent}
+body.wAR .ekran{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="ekran" id="start">
+  <h1>🎁 Ukryty skarb</h1>
+  <p>Jeden gracz chowa wirtualny skarb w mieszkaniu, drugi szuka go swoim telefonem.</p>
+  <div class="info" id="wsparcie">Sprawdzam telefon…</div>
+  <button id="bAR" disabled>Chowam z aparatem (AR)</button>
+  <button id="bKart" class="b2">Chowam na karteczkach</button>
+</div>
+
+<div class="ekran" id="instr">
+  <h1 id="iTyt"></h1>
+  <div class="info" id="iPod" hidden></div>
+  <ol>
+    <li>Przyklejcie dwie kartki, <b>1</b> i <b>2</b>, co najmniej 2 metry od siebie, np. na dwóch końcach przedpokoju. Zostają tam przez całą grę.</li>
+    <li>Zapalcie światło. Nie zasłaniaj aparatu palcem.</li>
+    <li>Gra poprosi, żeby dotknąć dolną krawędzią telefonu kartki 1, a potem kartki 2. Trzymaj telefon pionowo.</li>
+    <li id="iOst"></li>
+  </ol>
+  <button id="bWejdz">Włącz aparat</button>
+  <button class="b2 domBtn">Wróć</button>
+</div>
+
+<div class="ekran" id="karty">
+  <h1>Karteczki</h1>
+  <p>Napisz na karteczkach liczby od 1 do 12 i pochowaj je po mieszkaniu. Potem zaznacz, przy których jest skarb.</p>
+  <div id="siatka"></div>
+  <button id="bKartOk" disabled>Dalej</button>
+  <button class="b2 domBtn">Wróć</button>
+</div>
+
+<div class="ekran" id="wyslij">
+  <h1>Ukryte!</h1>
+  <p id="wIle"></p>
+  <p>Podpowiedź dla szukającego (jeśli chcesz):</p>
+  <input id="pod" maxlength="80" placeholder="np. szukaj tam, gdzie zimno">
+  <button id="bWyslij">Wyślij link drugiemu graczowi</button>
+  <div class="info" id="wInfo" hidden></div>
+  <button id="bPopraw" class="b2">Popraw kryjówki</button>
+  <button class="b2 domBtn">Zacznij od nowa</button>
+</div>
+
+<div class="ekran" id="szukK">
+  <h1>Szukaj karteczek</h1>
+  <div class="info" id="kPod" hidden></div>
+  <p>Znajdź karteczkę w mieszkaniu i wpisz jej liczbę. Pudło kosztuje 20 sekund, więc nie zgaduj!</p>
+  <div class="info" id="kStan"></div>
+  <input id="kNr" type="number" inputmode="numeric" min="1" max="12" placeholder="Liczba z karteczki">
+  <button id="bSpr">Sprawdź</button>
+</div>
+
+<div class="ekran" id="koniec">
+  <h1>🏆 Wszystko znalezione!</h1>
+  <p id="eCzas" style="font-size:24px;font-weight:700"></p>
+  <button id="bWynik">Pochwal się wynikiem</button>
+  <button class="b2 domBtn">Zamiana: teraz ja chowam</button>
+</div>
+
+<div id="ar">
+  <div id="gora"><div id="napis"></div><div id="maly"></div><div id="pasek" hidden><i></i></div></div>
+  <div id="dol">
+    <button id="aKal"></button>
+    <button id="aSkarb">🎁 Ukryj skarb</button>
+    <button id="aPul">💣 Ukryj pułapkę</button>
+    <button id="aCof" class="b2">Cofnij</button>
+    <button id="aGot" class="b2">Gotowe</button>
+    <button id="lap">ŁAP!</button>
+    <button id="aPon" class="b2">Ustaw od nowa przy kartkach</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const WIDAC=1.2;      // z ilu metrow widac prezent
+const KARA_PULAPKA=30, KARA_PUDLO=20;
+
+let rola="chowa", gra=null;       // gra = dane odebrane z linku
+let rzeczy=[];                    // {x,y,z,t} t: 1 skarb, 0 pulapka
+let znalezione=new Set(), startCzas=0, kara=0, wybrane=new Set();
+let odlegloscKartek=0;
+
+function ekran(id){
+  document.querySelectorAll(".ekran").forEach(e=>e.classList.toggle("on",e.id===id));
+  scrollTo(0,0);
+}
+const czas=()=>startCzas?Math.floor((Date.now()-startCzas)/1000)+kara:0;
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+
+/* ---------- link ---------- */
+function koduj(o){
+  const b=new TextEncoder().encode(JSON.stringify(o));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function dekoduj(s){
+  const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+}
+function sprawdzGre(g){
+  if(!g||typeof g!=="object")return false;
+  if(g.m==="k")return Array.isArray(g.k)&&g.k.length>0&&g.k.every(n=>Number.isInteger(n)&&n>0&&n<13);
+  return g.m==="a"&&g.d>0&&Array.isArray(g.r)&&g.r.some(r=>r[3]===1)&&
+    g.r.every(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite));
+}
+async function podziel(tekst,url){
+  if(navigator.share){
+    try{await navigator.share(url?{text:tekst,url}:{text:tekst});return "Wysłane.";}
+    catch(e){if(e.name==="AbortError")return "";}
+  }
+  const calosc=url?tekst+" "+url:tekst;
+  try{await navigator.clipboard.writeText(calosc);return "Skopiowane. Wklej to w wiadomości.";}
+  catch(e){return calosc;}
+}
+
+/* ---------- dzwiek i wibracje ---------- */
+let audio=null;
+function wlaczDzwiek(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){}
+}
+function pik(hz,ms){
+  if(navigator.vibrate)navigator.vibrate(ms);
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.frequency.value=hz;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000+.05);
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+ms/1000+.06);
+}
+
+/* ---------- uklad wspolrzednych z dwoch kartek ---------- */
+let kA=null,uklad=null,krok=1;
+function zrobUklad(a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+  return {a,ux:dx/d,uz:dz/d,d};
+}
+function doKartek(p){
+  const x=p.x-uklad.a.x,z=p.z-uklad.a.z;
+  return {x:x*uklad.ux+z*uklad.uz,y:p.y-uklad.a.y,z:-x*uklad.uz+z*uklad.ux};
+}
+function doSwiata(r){
+  return {x:uklad.a.x+r.x*uklad.ux-r.z*uklad.uz,y:uklad.a.y+r.y,z:uklad.a.z+r.x*uklad.uz+r.z*uklad.ux};
+}
+
+/* ---------- AR ---------- */
+let sesja=null,ref=null,gl=null,prog=null,tekst={},poza=null,ostatniPik=0,komunikat="",komDo=0;
+function powiedz(t,ms){komunikat=t;komDo=performance.now()+(ms||2500);}
+
+function przygotujGL(){
+  const c=document.createElement("canvas");
+  gl=c.getContext("webgl",{xrCompatible:true,alpha:true});
+  const sh=(typ,src)=>{const s=gl.createShader(typ);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,"attribute vec2 q;uniform mat4 P,V;uniform vec3 c;uniform float s;varying vec2 t;void main(){t=q+.5;gl_Position=P*(V*vec4(c,1.)+vec4(q*s,0.,0.));}"));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,"precision mediump float;uniform sampler2D o;varying vec2 t;void main(){gl_FragColor=texture2D(o,t);}"));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);
+  const q=gl.getAttribLocation(prog,"q");
+  gl.enableVertexAttribArray(q);gl.vertexAttribPointer(q,2,gl.FLOAT,false,0,0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  tekst={};
+  for(const e of ["🎁","💣"]){
+    const k=document.createElement("canvas");k.width=k.height=256;
+    const x=k.getContext("2d");x.font="190px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,128,138);
+    const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,k);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    tekst[e]=t;
+  }
+}
+
+async function wejdzAR(){
+  wlaczDzwiek();
+  $("bWejdz").disabled=true;
+  try{
+    sesja=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["local","dom-overlay"],domOverlay:{root:$("ar")}});
+    $("ar").classList.add("on");document.body.classList.add("wAR");
+    sesja.addEventListener("end",koniecSesji);
+    przygotujGL();
+    sesja.updateRenderState({baseLayer:new XRWebGLLayer(sesja,gl)});
+    ref=await sesja.requestReferenceSpace("local");
+    ref.addEventListener("reset",()=>{odNowa();powiedz("Telefon zgubił położenie. Wróć do kartki 1.",4000);});
+    odNowa();
+    sesja.requestAnimationFrame(klatka);
+  }catch(e){
+    if(sesja)sesja.end().catch(()=>{});
+    alert("Nie udało się włączyć AR: "+e.message+"\n\nOtwórz stronę w Chrome, zezwól na aparat i sprawdź, czy masz „Usługi Google Play dla AR”.");
+  }
+  $("bWejdz").disabled=false;
+}
+function odNowa(){krok=1;kA=null;uklad=null;}
+function koniecSesji(){
+  sesja=null;poza=null;$("ar").classList.remove("on");document.body.classList.remove("wAR");
+  if(rola==="chowa"){
+    if(rzeczy.some(r=>r.t===1))pokazWyslij();
+  }else if(skarbyZostaly()===0)pokazKoniec();
+}
+const skarbyZostaly=()=>rzeczy.filter((r,i)=>r.t===1&&!znalezione.has(i)).length;
+
+function najblizsza(){
+  let n=null;
+  rzeczy.forEach((r,i)=>{
+    if(znalezione.has(i))return;
+    const s=doSwiata(r),dx=s.x-poza.x,dy=s.y-poza.y,dz=s.z-poza.z,d=Math.hypot(dx,dy,dz);
+    const patrzy=d<.4||(dx*poza.fx+dy*poza.fy+dz*poza.fz)/d>.85;
+    if(!n||d<n.d)n={i,d,patrzy};
+  });
+  return n;
+}
+
+function klatka(t,frame){
+  if(!sesja)return;
+  sesja.requestAnimationFrame(klatka);
+  const p=frame.getViewerPose(ref),w=sesja.renderState.baseLayer;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,w.framebuffer);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  poza=null;
+  if(p&&!p.emulatedPosition){
+    const m=p.transform.matrix;
+    poza={x:m[12],y:m[13],z:m[14],fx:-m[8],fy:-m[9],fz:-m[10]};
+  }
+  let cel=null;
+  if(poza&&uklad){
+    cel=najblizsza();
+    for(const v of p.views){
+      const o=w.getViewport(v);gl.viewport(o.x,o.y,o.width,o.height);
+      const U=n=>gl.getUniformLocation(prog,n);
+      gl.uniformMatrix4fv(U("P"),false,v.projectionMatrix);
+      gl.uniformMatrix4fv(U("V"),false,v.transform.inverse.matrix);
+      gl.uniform1f(U("s"),.22);
+      rzeczy.forEach((r,i)=>{
+        if(znalezione.has(i))return;
+        const s=doSwiata(r),d=Math.hypot(s.x-poza.x,s.y-poza.y,s.z-poza.z);
+        if(rola==="szuka"&&d>WIDAC)return;
+        gl.uniform3f(U("c"),s.x,s.y+Math.sin(t/400+i)*.02,s.z);
+        gl.bindTexture(gl.TEXTURE_2D,tekst[rola==="chowa"&&r.t===0?"💣":"🎁"]);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      });
+    }
+  }
+  panel(t,cel);
+}
+
+function ust(el,k,v){if(el[k]!==v)el[k]=v;}
+function panel(t,cel){
+  const gotowy=!!uklad,ch=rola==="chowa";
+  let n="",m="",pasek=0,lap=false;
+  if(!poza){n="Szukam położenia…";m="Poruszaj powoli telefonem, pokaż mu meble i podłogę.";}
+  else if(!gotowy){
+    n="Dotknij dolną krawędzią telefonu kartki "+krok;
+    m="Trzymaj telefon pionowo i naciśnij przycisk.";
+  }else if(ch){
+    n="Zbliż telefon do kryjówki";
+    m="Skarby: "+rzeczy.filter(r=>r.t===1).length+"  Pułapki: "+rzeczy.filter(r=>r.t===0).length;
+  }else if(cel){
+    const d=cel.d;
+    n=d<WIDAC?"🔥 Gorąco! Rozejrzyj się":d<2.2?"😅 Ciepło":d<3.5?"🙂 Letnio":d<5?"❄️ Zimno":"🥶 Lodowato";
+    m="Zostało skarbów: "+skarbyZostaly()+"  Czas: "+mmss(czas());
+    pasek=Math.max(4,Math.min(100,100-(d-.5)*14));
+    lap=d<WIDAC&&cel.patrzy;
+    if(t-ostatniPik>Math.max(180,Math.min(2200,d*420))){ostatniPik=t;pik(d<WIDAC?1100:d<3.5?750:420,40);}
+  }
+  if(t<komDo)n=komunikat;
+  ust($("napis"),"textContent",n);ust($("maly"),"textContent",m);
+  ust($("pasek"),"hidden",ch||!gotowy||!poza);
+  $("pasek").firstChild.style.width=pasek+"%";
+  ust($("aKal"),"hidden",gotowy);ust($("aKal"),"disabled",!poza);
+  ust($("aKal"),"textContent","Telefon jest przy kartce "+krok);
+  for(const id of ["aSkarb","aPul"]){ust($(id),"hidden",!ch||!gotowy);ust($(id),"disabled",!poza);}
+  ust($("aCof"),"hidden",!ch||!gotowy||!rzeczy.length);
+  ust($("aGot"),"hidden",!ch||!gotowy||!rzeczy.some(r=>r.t===1));
+  ust($("lap"),"hidden",!lap);
+  ust($("aPon"),"hidden",!gotowy);
+}
+
+$("aKal").onclick=()=>{
+  if(!poza)return;
+  const tu={x:poza.x,y:poza.y,z:poza.z};
+  if(krok===1){kA=tu;krok=2;pik(700,60);return;}
+  const u=zrobUklad(kA,tu);
+  if(!(u.d>=1.5)){powiedz("Kartki są za blisko siebie. Zacznij od kartki 1.",4000);odNowa();return;}
+  if(odlegloscKartek&&Math.abs(u.d-odlegloscKartek)>.25){
+    powiedz("Odległość kartek się nie zgadza. Spróbuj jeszcze raz od kartki 1.",4500);odNowa();return;
+  }
+  if(!odlegloscKartek)odlegloscKartek=u.d;
+  uklad=u;pik(1000,120);
+  if(rola==="szuka"&&!startCzas)startCzas=Date.now();
+  powiedz(rola==="chowa"?"Gotowe! Idź schować skarb":"Start! Szukaj!");
+};
+function poloz(t){
+  if(!poza||!uklad)return;
+  if(rzeczy.length>=12){powiedz("Najwyżej 12 rzeczy");return;}
+  const r=doKartek({x:poza.x+poza.fx*.3,y:poza.y+poza.fy*.3,z:poza.z+poza.fz*.3});
+  rzeczy.push({...r,t});pik(900,80);powiedz(t?"Skarb ukryty!":"Pułapka zastawiona!",1500);
+}
+$("aSkarb").onclick=()=>poloz(1);
+$("aPul").onclick=()=>poloz(0);
+$("aCof").onclick=()=>rzeczy.pop();
+$("aGot").onclick=()=>sesja&&sesja.end();
+$("aPon").onclick=odNowa;
+$("lap").onclick=()=>{
+  if(!poza||!uklad)return;
+  const c=najblizsza();
+  if(!c||c.d>=WIDAC||!c.patrzy)return;
+  znalezione.add(c.i);
+  if(rzeczy[c.i].t===0){kara+=KARA_PULAPKA;pik(160,500);powiedz("💣 Pułapka! +"+KARA_PULAPKA+" sekund");return;}
+  pik(1400,250);powiedz("💎 Masz skarb!");
+  if(skarbyZostaly()===0){wynik=czas();sesja.end();}
+};
+
+/* ---------- ekrany ---------- */
+let wynik=0,tryb="a";
+function instrukcja(){
+  const ch=rola==="chowa";
+  $("iTyt").textContent=ch?"Chowasz skarb":"Szukasz skarbu";
+  $("iOst").textContent=ch?"Idź do kryjówki, zbliż do niej telefon i naciśnij „Ukryj skarb”. Szukający nie może patrzeć!"
+    :"Potem chodź po mieszkaniu. Im szybciej telefon pika, tym bliżej prezent. Uważaj, niektóre to pułapki!";
+  const p=gra&&gra.p;$("iPod").hidden=!p;$("iPod").textContent=p?"Podpowiedź: "+p:"";
+  ekran("instr");
+}
+function pokazWyslij(){
+  const s=tryb==="a"?rzeczy.filter(r=>r.t===1).length:wybrane.size;
+  const pu=tryb==="a"?rzeczy.length-s:0;
+  $("wIle").textContent="Skarby: "+s+(pu?", pułapki: "+pu:"")+".";
+  $("wInfo").hidden=true;ekran("wyslij");
+}
+function pokazKoniec(){$("eCzas").textContent="Twój czas: "+mmss(wynik);ekran("koniec");}
+function stanKart(){
+  $("kStan").textContent="Znalezione: "+znalezione.size+" z "+gra.k.length+"  Czas: "+mmss(czas());
+}
+
+$("bAR").onclick=()=>{rola="chowa";tryb="a";rzeczy=[];odlegloscKartek=0;instrukcja();};
+$("bWejdz").onclick=wejdzAR;
+$("bKart").onclick=()=>{
+  rola="chowa";tryb="k";wybrane.clear();
+  $("siatka").replaceChildren(...Array.from({length:12},(_,i)=>{
+    const b=document.createElement("button");b.textContent=i+1;
+    b.onclick=()=>{
+      wybrane.has(i+1)?wybrane.delete(i+1):wybrane.add(i+1);
+      b.classList.toggle("wyb");$("bKartOk").disabled=!wybrane.size;
+    };return b;
+  }));
+  $("bKartOk").disabled=true;ekran("karty");
+};
+$("bKartOk").onclick=pokazWyslij;
+$("bPopraw").onclick=()=>tryb==="a"?instrukcja():ekran("karty");
+$("bWyslij").onclick=async()=>{
+  const o=tryb==="a"
+    ?{m:"a",d:+odlegloscKartek.toFixed(2),r:rzeczy.map(r=>[+r.x.toFixed(2),+r.y.toFixed(2),+r.z.toFixed(2),r.t])}
+    :{m:"k",k:[...wybrane]};
+  const p=$("pod").value.trim();if(p)o.p=p;
+  const w=await podziel("Schowałem skarb! Znajdź go:",location.href.split("#")[0]+"#g="+koduj(o));
+  $("wInfo").textContent=w;$("wInfo").hidden=!w;
+};
+$("bSpr").onclick=()=>{
+  const n=+$("kNr").value;$("kNr").value="";
+  if(!Number.isInteger(n)||n<1||n>12)return;
+  wlaczDzwiek();
+  if(gra.k.includes(n)){znalezione.add(n);pik(1400,250);}
+  else{kara+=KARA_PUDLO;pik(160,400);alert("Pusto! +"+KARA_PUDLO+" sekund");}
+  if(znalezione.size===new Set(gra.k).size){wynik=czas();pokazKoniec();}else stanKart();
+};
+$("bWynik").onclick=()=>podziel("Znalazłem wszystkie skarby w "+mmss(wynik)+"! 🏆");
+document.querySelectorAll(".domBtn").forEach(b=>b.onclick=()=>{
+  history.replaceState(null,"",location.href.split("#")[0]);location.reload();
+});
+setInterval(()=>{if(gra&&gra.m==="k"&&$("szukK").classList.contains("on"))stanKart();},1000);
+addEventListener("hashchange",()=>location.reload());
+
+(async()=>{
+  let ar=false;
+  if(location.hash.startsWith("#g=")){
+    try{const g=dekoduj(location.hash.slice(3));if(sprawdzGre(g))gra=g;}catch(e){}
+    if(!gra)alert("Ten link jest uszkodzony. Poproś o wysłanie go jeszcze raz.");
+  }
+  if(gra){
+    rola="szuka";tryb=gra.m;
+    if(gra.m==="k"){
+      $("kPod").hidden=!gra.p;$("kPod").textContent="Podpowiedź: "+(gra.p||"");
+      startCzas=Date.now();stanKart();ekran("szukK");return;
+    }
+    rzeczy=gra.r.map(r=>({x:r[0],y:r[1],z:r[2],t:r[3]}));odlegloscKartek=gra.d;
+    instrukcja();
+  }else ekran("start");
+  try{ar=!!navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar");}catch(e){}
+  $("bAR").disabled=!ar;
+  $("wsparcie").textContent=ar?"✅ Ten telefon obsługuje AR.":"Ten telefon lub przeglądarka nie obsługuje AR. Spróbuj w Chrome na Androidzie albo zagrajcie na karteczkach.";
+  if(gra&&!ar){
+    $("bWejdz").disabled=true;$("iPod").hidden=false;
+    $("iPod").textContent="Ta przeglądarka nie obsługuje AR. Otwórz link w Chrome na Androidzie albo poproś o grę na karteczkach.";
+  }
+})();
+</script>
+</body>
+</html>
