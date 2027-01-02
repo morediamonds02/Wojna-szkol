@@ -1,0 +1,37 @@
+{
+ "id": "./sklepy.html",
+ "name": "Szkolna Rozróba",
+ "short_name": "Rozróba",
+ "description": "Szalony pojedynek dwóch szkół",
+ "lang": "pl",
+ "start_url": "./sklepy.html",
+ "scope": "./sklepy.html",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "portrait",
+ "background_color": "#2b86e8",
+ "theme_color": "#2f8fe8",
+ "icons": [
+  {
+   "src": "rozroba-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "rozroba-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "rozroba-maska.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
